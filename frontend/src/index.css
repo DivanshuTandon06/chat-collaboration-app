@@ -1219,7 +1219,7 @@ button {
   display: flex;
   flex-direction: column;
   min-width: 100px;
-  z-index: 50;
+  z-index: 100;
 }
 
 .menu-item {
@@ -2242,7 +2242,8 @@ button {
   padding-bottom: 4px;
   flex-shrink: 0;
 }
-.message-row:hover .message-side-actions {
+.message-row:hover .message-side-actions,
+.message-side-actions.open {
   display: flex;
 }
 

@@ -212,7 +212,20 @@ export const ChatProvider = ({ children }) => {
         text: newText.trim()
       });
 
-      return data.message;
+      const updated = data.message;
+      if (updated) {
+        setMessages((prev) => {
+          const list = prev[updated.conversationId] || [];
+          return {
+            ...prev,
+            [updated.conversationId]: list.map((m) =>
+              m.id === updated.id ? { ...m, ...updated } : m
+            )
+          };
+        });
+      }
+
+      return updated;
     } catch (err) {
       console.error('Error editing message:', err);
       throw err;
@@ -223,7 +236,19 @@ export const ChatProvider = ({ children }) => {
   const deleteMessage = async (messageId) => {
     try {
       const data = await api.delete(`/api/messages/${messageId}`);
-      return data.message;
+      const deleted = data.message;
+      if (deleted) {
+        setMessages((prev) => {
+          const list = prev[deleted.conversationId] || [];
+          return {
+            ...prev,
+            [deleted.conversationId]: list.map((m) =>
+              m.id === deleted.id ? { ...m, ...deleted } : m
+            )
+          };
+        });
+      }
+      return deleted;
     } catch (err) {
       console.error('Error deleting message:', err);
       throw err;

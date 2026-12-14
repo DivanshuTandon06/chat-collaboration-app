@@ -80,7 +80,7 @@ export const MessageBubble = ({ message, onEdit, onDelete }) => {
 
           {/* Left-side actions (for "mine" messages) */}
           {isMine && !isDeleted && (
-            <div className="message-side-actions left">
+            <div className={`message-side-actions left ${showMenu || showReactionPicker ? 'open' : ''}`}>
               {/* Emoji reaction button */}
               <div className="reaction-btn-wrap">
                 <button

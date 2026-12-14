@@ -49,7 +49,20 @@ export const conversationRepository = {
         lastMessage: null
       });
 
-    return this._normalize(conv.toObject({ transform: false }));
+      await UnreadCount.insertMany([
+        { conversationId: conv._id, userId: user1Id, count: 0 },
+        { conversationId: conv._id, userId: user2Id, count: 0 }
+      ]);
+
+      return this._normalize(conv.toObject());
+    } catch (error) {
+      // If another request created the same conversation,
+      // return that conversation instead of failing.
+      const concurrent = await this.findDirect(user1Id, user2Id);
+      if (concurrent) return concurrent;
+
+      throw error;
+    }
   },
 
   async createGroup({ name, description = '', createdById, participantIds = [] }) {
