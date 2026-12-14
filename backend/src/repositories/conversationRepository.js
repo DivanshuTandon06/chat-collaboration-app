@@ -3,6 +3,7 @@ import mongoose from 'mongoose';
 import Conversation from '../models/Conversation.js';
 import UnreadCount from '../models/UnreadCount.js';
 import { userRepository } from './userRepository.js';
+import { encryptText, decryptText } from '../utils/encryption.js';
 
 const validId = (id) => mongoose.isValidObjectId(id);
 
@@ -200,7 +201,7 @@ export const conversationRepository = {
     await Conversation.findByIdAndUpdate(conversationId, {
       lastMessage: {
         messageId: messageSummary.id,
-        text: messageSummary.text,
+        text: encryptText(messageSummary.text),
         senderId: messageSummary.senderId,
         senderName: messageSummary.senderName,
         createdAt: messageSummary.createdAt
@@ -310,7 +311,7 @@ export const conversationRepository = {
   _normalize(doc) {
     const obj = { ...doc };
 
-    obj.id = obj._id.toString();
+    obj.id = obj._id ? obj._id.toString() : obj.id;
 
     delete obj._id;
     delete obj.__v;
@@ -336,6 +337,10 @@ export const conversationRepository = {
 
       if (obj.lastMessage.senderId?.toString) {
         obj.lastMessage.senderId = obj.lastMessage.senderId.toString();
+      }
+
+      if (obj.lastMessage.text) {
+        obj.lastMessage.text = decryptText(obj.lastMessage.text);
       }
     }
 

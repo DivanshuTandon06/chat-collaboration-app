@@ -2,6 +2,7 @@
 import mongoose from 'mongoose';
 import Message from '../models/Message.js';
 import { userRepository } from './userRepository.js';
+import { encryptText, decryptText } from '../utils/encryption.js';
 
 export const messageRepository = {
   async create({ conversationId, senderId, text }) {
@@ -10,7 +11,7 @@ export const messageRepository = {
     const message = await Message.create({
       conversationId,
       senderId,
-      text: text.trim(),
+      text: encryptText(text.trim()),
       isEdited: false,
       editedAt: null,
       isDeleted: false,
@@ -20,6 +21,7 @@ export const messageRepository = {
     });
 
     const msgObj = message.toJSON();
+    msgObj.text = decryptText(msgObj.text);
     msgObj.sender = sender
       ? userRepository.sanitizeUser(sender)
       : { id: senderId };
@@ -86,7 +88,7 @@ export const messageRepository = {
       id,
       {
         $set: {
-          text: text.trim(),
+          text: encryptText(text.trim()),
           isEdited: true,
           editedAt: new Date(),
           updatedAt: new Date()
@@ -107,7 +109,7 @@ export const messageRepository = {
       {
         $set: {
           isDeleted: true,
-          text: 'This message was deleted',
+          text: encryptText('This message was deleted'),
           deletedAt: new Date(),
           updatedAt: new Date()
         }
@@ -171,13 +173,17 @@ export const messageRepository = {
     return this._normalize(msg.toObject());
   },
 
-  // Convert MongoDB ObjectIds into strings for API responses
+  // Convert MongoDB ObjectIds into strings and decrypt text for API responses
   _normalize(doc) {
     const obj = { ...doc };
 
-    obj.id = obj._id.toString();
+    obj.id = obj._id ? obj._id.toString() : obj.id;
     delete obj._id;
     delete obj.__v;
+
+    if (obj.text) {
+      obj.text = decryptText(obj.text);
+    }
 
     if (obj.conversationId?.toString) {
       obj.conversationId = obj.conversationId.toString();

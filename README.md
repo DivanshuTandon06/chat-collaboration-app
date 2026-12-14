@@ -7,11 +7,12 @@ A college project MVP for real-time team communication and collaboration, built 
 ## 🚀 Key Features
 
 - **Authentication & Security**:
-  - User registration and login.
+  - User registration, login, and password change (`/api/auth/change-password`).
   - Password hashing with `bcryptjs`.
   - Stateless session authorization with `jsonwebtoken` (JWT).
   - Server-side conversation membership authorization.
   - Ownership enforcement: users may edit or delete **only their own messages**.
+  - **AES-256-GCM Message Encryption at Rest**: message text and conversation `lastMessage` previews are encrypted before being stored in MongoDB and decrypted when served to authorized participants.
 - **Real-Time Communication (Socket.IO)**:
   - Authenticated WebSocket handshakes with JWT.
   - Live conversation rooms for instant message delivery without polling.
@@ -39,13 +40,15 @@ Chat app/
 │   ├── .env
 │   ├── package.json
 │   └── src/
-│       ├── config/              # Environment & JWT configuration
+│       ├── config/              # Environment, JWT & MongoDB configuration
 │       ├── controllers/         # Auth, User, Conversation & Message controllers
 │       ├── middleware/          # JWT auth & Socket.IO auth middleware
+│       ├── models/              # Mongoose schemas (User, Conversation, Message, UnreadCount)
 │       ├── repositories/        # Data access layer (User, Conv, Message)
 │       ├── routes/              # Express API routers
 │       ├── sockets/             # Socket.IO connection & event handlers
 │       ├── storage/             # Seed hooks and persistent JSON compatibility data
+│       ├── utils/               # AES-256-GCM encryption utility
 │       └── server.js            # Express app + HTTP server + Socket.IO boot
 ├── frontend/
 │   ├── .env.example
@@ -113,7 +116,6 @@ Before starting the backend, create `backend/.env` from `backend/.env.example` a
 cd backend
 npm start
 ```
-
 _Backend will start on port `5000` (`http://localhost:5000`). Data is stored in MongoDB; no demo accounts are seeded automatically._
 
 ### 2. Start the Frontend Dev Server
@@ -169,6 +171,7 @@ Register at least two accounts through the sign-in screen. Use one browser windo
 | `POST`   | `/api/auth/register`                     | Register new user                            | No            |
 | `POST`   | `/api/auth/login`                        | Log in and receive JWT                       | No            |
 | `GET`    | `/api/auth/me`                           | Fetch authenticated user profile             | Yes           |
+| `POST`   | `/api/auth/change-password`              | Change account password                      | Yes           |
 | `GET`    | `/api/users`                             | List/search registered users (`?q=`)         | Yes           |
 | `GET`    | `/api/conversations`                     | List user's conversations with unread counts | Yes           |
 | `POST`   | `/api/conversations/direct`              | Create/retrieve 1-on-1 direct conversation   | Yes           |
@@ -203,6 +206,6 @@ All data is persisted in MongoDB via Mongoose ODM. The data layer consists of:
 | `Message`      | `messages`      | Chat messages with read receipts and reactions    |
 | `UnreadCount`  | `unreadcounts`  | Per-user unread message counters per conversation |
 
-**Connection**: Configure `MONGODB_URI` in `backend/.env` (defaults to `mongodb://127.0.0.1:27017/chat_collaboration`).
+**Connection**: Configure `MONGODB_URI` and `MESSAGE_ENCRYPTION_KEY` in `backend/.env` (see `backend/.env.example`).
 
 The controllers, routes, Socket.IO handlers, and frontend interact with the repository interfaces (`userRepository`, `conversationRepository`, `messageRepository`). These repositories provide the data access layer using Mongoose.
