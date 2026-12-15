@@ -209,3 +209,39 @@ All data is persisted in MongoDB via Mongoose ODM. The data layer consists of:
 **Connection**: Configure `MONGODB_URI` and `MESSAGE_ENCRYPTION_KEY` in `backend/.env` (see `backend/.env.example`).
 
 The controllers, routes, Socket.IO handlers, and frontend interact with the repository interfaces (`userRepository`, `conversationRepository`, `messageRepository`). These repositories provide the data access layer using Mongoose.
+
+---
+
+## ☁️ Public Deployment (Vercel + Render)
+
+Deploy the Vite frontend to Vercel and the existing Express/Socket.IO backend to Render. The backend remains a long-running web service, which avoids changing the current real-time server architecture. Both platforms offer free plans with limitations; Render's free web service spins down after 15 minutes without traffic and may take about a minute to wake up.
+
+### Current live deployment
+
+- **Frontend (Vercel):** https://chat-collaboration-app.vercel.app
+- **Backend (Render):** https://chat-collaboration-backend.onrender.com
+- **Backend health check:** https://chat-collaboration-backend.onrender.com/api/health
+
+The current Vercel production deployment uses the `master` branch with `frontend` as its root directory. The Render service uses the `deploy/vercel-render` branch and the root `render.yaml` Blueprint. Check each provider's Git settings before pushing, because the two services currently track different branches.
+
+### How deployments relate to GitHub
+
+Vercel and Render build and host commits from the connected Git repository; deploying from either dashboard does **not** create or push a Git commit. Hosting settings such as environment variables are stored in the provider dashboard, not in the repository. To publish source-code changes, commit and push them to the fork branch tracked by the relevant service. Keep secrets in provider environment settings, never in Git.
+
+### Deploy the frontend to Vercel
+
+1. Import the GitHub fork as a Vercel project.
+2. Set **Root Directory** to `frontend`; use the Vite preset, build command `npm run build`, and output directory `dist`.
+3. Deploy once to obtain the Vercel site's origin (for example, `https://your-app.vercel.app`).
+
+### Deploy the backend to Render
+
+1. In Render, create a new **Blueprint** from the same fork and select the root `render.yaml`.
+2. Set `MONGODB_URI` to your Atlas connection string, `MESSAGE_ENCRYPTION_KEY` to the key for the migrated Atlas data, and `CLIENT_ORIGIN` to the Vercel site's exact origin (without a trailing slash). Render generates `JWT_SECRET`.
+3. Wait for `/api/health` to pass, then copy the Render service URL.
+
+### Connect and redeploy the frontend
+
+Set the Vercel build environment variable `VITE_API_URL` to the Render service URL, without a trailing slash, and redeploy. If the Vercel URL changes, update Render's `CLIENT_ORIGIN` and redeploy the backend.
+
+Keep `MONGODB_URI`, `JWT_SECRET`, and `MESSAGE_ENCRYPTION_KEY` in the hosting providers' environment settings, never in the repository. Preserve the same message encryption key for existing encrypted data; changing it requires re-encrypting stored messages first.
