@@ -19,7 +19,6 @@ export const MessageBubble = ({ message, onEdit, onDelete }) => {
     return date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
   };
 
-  // Group reactions: { emoji -> { count, users, iMine } }
   const groupedReactions = React.useMemo(() => {
     if (!message.reactions || message.reactions.length === 0) return [];
     const map = new Map();
@@ -62,7 +61,10 @@ export const MessageBubble = ({ message, onEdit, onDelete }) => {
     >
       {!isMine && (
         <img
-          src={message.sender?.avatarUrl || `https://api.dicebear.com/7.x/initials/svg?seed=${message.sender?.fullName || 'User'}`}
+          src={
+            message.sender?.avatarUrl ||
+            `https://api.dicebear.com/7.x/initials/svg?seed=${message.sender?.fullName || 'User'}`
+          }
           alt={message.sender?.fullName || 'User'}
           className="message-avatar"
         />
@@ -77,16 +79,20 @@ export const MessageBubble = ({ message, onEdit, onDelete }) => {
 
         {/* Action buttons sit BESIDE the bubble, inside the same flex row */}
         <div className={`bubble-and-actions ${isMine ? 'mine' : 'theirs'}`}>
-
           {/* Left-side actions (for "mine" messages) */}
           {isMine && !isDeleted && (
-            <div className={`message-side-actions left ${showMenu || showReactionPicker ? 'open' : ''}`}>
+            <div
+              className={`message-side-actions left ${showMenu || showReactionPicker ? 'open' : ''}`}
+            >
               {/* Emoji reaction button */}
               <div className="reaction-btn-wrap">
                 <button
                   type="button"
                   className="side-action-btn"
-                  onClick={() => { setShowReactionPicker(!showReactionPicker); setShowMenu(false); }}
+                  onClick={() => {
+                    setShowReactionPicker(!showReactionPicker);
+                    setShowMenu(false);
+                  }}
                   title="Add reaction"
                 >
                   <span className="side-action-emoji">😊</span>
@@ -113,7 +119,10 @@ export const MessageBubble = ({ message, onEdit, onDelete }) => {
                 <button
                   type="button"
                   className="side-action-btn"
-                  onClick={() => { setShowMenu(!showMenu); setShowReactionPicker(false); }}
+                  onClick={() => {
+                    setShowMenu(!showMenu);
+                    setShowReactionPicker(false);
+                  }}
                   title="Message options"
                 >
                   <span className="side-action-dots">⋮</span>
@@ -123,9 +132,19 @@ export const MessageBubble = ({ message, onEdit, onDelete }) => {
                     <button
                       type="button"
                       className="menu-item"
-                      onClick={() => { closeAll(); onEdit(message); }}
+                      onClick={() => {
+                        closeAll();
+                        onEdit(message);
+                      }}
                     >
-                      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                      <svg
+                        width="13"
+                        height="13"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="2"
+                      >
                         <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path>
                         <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path>
                       </svg>
@@ -134,9 +153,19 @@ export const MessageBubble = ({ message, onEdit, onDelete }) => {
                     <button
                       type="button"
                       className="menu-item delete"
-                      onClick={() => { closeAll(); onDelete(message); }}
+                      onClick={() => {
+                        closeAll();
+                        onDelete(message);
+                      }}
                     >
-                      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                      <svg
+                        width="13"
+                        height="13"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="2"
+                      >
                         <polyline points="3 6 5 6 21 6"></polyline>
                         <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
                       </svg>
@@ -154,10 +183,17 @@ export const MessageBubble = ({ message, onEdit, onDelete }) => {
               {isDeleted ? <em>This message was deleted</em> : message.text}
             </p>
             <div className="message-meta">
-              {message.isEdited && !isDeleted && <span className="edited-tag">(edited)</span>}
-              <span className="message-timestamp">{formatTime(message.createdAt)}</span>
+              {message.isEdited && !isDeleted && (
+                <span className="edited-tag">(edited)</span>
+              )}
+              <span className="message-timestamp">
+                {formatTime(message.createdAt)}
+              </span>
               {isMine && !isDeleted && (
-                <span className={`read-tick ${readByOthers ? 'read' : 'sent'}`} title={readByOthers ? 'Read' : 'Sent'}>
+                <span
+                  className={`read-tick ${readByOthers ? 'read' : 'sent'}`}
+                  title={readByOthers ? 'Read' : 'Sent'}
+                >
                   {readByOthers ? '✓✓' : '✓'}
                 </span>
               )}
@@ -171,7 +207,9 @@ export const MessageBubble = ({ message, onEdit, onDelete }) => {
                 <button
                   type="button"
                   className="side-action-btn"
-                  onClick={() => { setShowReactionPicker(!showReactionPicker); }}
+                  onClick={() => {
+                    setShowReactionPicker(!showReactionPicker);
+                  }}
                   title="Add reaction"
                 >
                   <span className="side-action-emoji">😊</span>
@@ -199,19 +237,21 @@ export const MessageBubble = ({ message, onEdit, onDelete }) => {
         {/* Reaction chips below the bubble */}
         {groupedReactions.length > 0 && (
           <div className="reaction-chips">
-            {groupedReactions.map(({ emoji, count, users, iMine: myReaction }) => (
-              <button
-                key={emoji}
-                type="button"
-                className={`reaction-chip ${myReaction ? 'my-reaction' : ''}`}
-                onClick={() => handleReaction(emoji)}
-                disabled={isReacting || isDeleted}
-                title={users.join(', ')}
-              >
-                <span className="reaction-emoji">{emoji}</span>
-                <span className="reaction-count">{count}</span>
-              </button>
-            ))}
+            {groupedReactions.map(
+              ({ emoji, count, users, iMine: myReaction }) => (
+                <button
+                  key={emoji}
+                  type="button"
+                  className={`reaction-chip ${myReaction ? 'my-reaction' : ''}`}
+                  onClick={() => handleReaction(emoji)}
+                  disabled={isReacting || isDeleted}
+                  title={users.join(', ')}
+                >
+                  <span className="reaction-emoji">{emoji}</span>
+                  <span className="reaction-count">{count}</span>
+                </button>
+              ),
+            )}
           </div>
         )}
       </div>

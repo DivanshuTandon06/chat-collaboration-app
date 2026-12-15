@@ -53,10 +53,19 @@ export const EditMessageModal = ({ message, onClose, onSave }) => {
           </div>
 
           <div className="modal-actions">
-            <button type="button" className="btn-secondary" onClick={onClose} disabled={isSubmitting}>
+            <button
+              type="button"
+              className="btn-secondary"
+              onClick={onClose}
+              disabled={isSubmitting}
+            >
               Cancel
             </button>
-            <button type="submit" className="btn-primary" disabled={isSubmitting || !text.trim()}>
+            <button
+              type="submit"
+              className="btn-primary"
+              disabled={isSubmitting || !text.trim()}
+            >
               {isSubmitting ? 'Saving...' : 'Save Changes'}
             </button>
           </div>

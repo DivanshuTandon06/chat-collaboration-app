@@ -6,7 +6,7 @@ export const userController = {
       const { q } = req.query;
       const users = await userRepository.findAll({
         excludeUserId: req.user.id,
-        query: q || ''
+        query: q || '',
       });
       return res.status(200).json({ users });
     } catch (error) {
@@ -32,7 +32,8 @@ export const userController = {
       const { statusMessage, fullName } = req.body;
       const updateData = {};
       if (typeof statusMessage === 'string') {
-        updateData.statusMessage = statusMessage.trim() || 'Available to collaborate';
+        updateData.statusMessage =
+          statusMessage.trim() || 'Available to collaborate';
       }
       if (typeof fullName === 'string' && fullName.trim()) {
         updateData.fullName = fullName.trim();
@@ -49,5 +50,5 @@ export const userController = {
       console.error('Error updating user profile:', error);
       return res.status(500).json({ message: 'Failed to update profile.' });
     }
-  }
+  },
 };

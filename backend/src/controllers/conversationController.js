@@ -5,7 +5,9 @@ import { messageRepository } from '../repositories/messageRepository.js';
 export const conversationController = {
   async listConversations(req, res) {
     try {
-      const conversations = await conversationRepository.findByUserId(req.user.id);
+      const conversations = await conversationRepository.findByUserId(
+        req.user.id,
+      );
       return res.status(200).json({ conversations });
     } catch (error) {
       console.error('Error listing conversations:', error);
@@ -18,7 +20,9 @@ export const conversationController = {
       const { id } = req.params;
       const isMember = await conversationRepository.isMember(id, req.user.id);
       if (!isMember) {
-        return res.status(403).json({ message: 'Access denied: You are not a member of this conversation.' });
+        return res.status(403).json({
+          message: 'Access denied: You are not a member of this conversation.',
+        });
       }
 
       const conv = await conversationRepository.findById(id);
@@ -26,7 +30,10 @@ export const conversationController = {
         return res.status(404).json({ message: 'Conversation not found.' });
       }
 
-      const enriched = await conversationRepository.enrichConversation(conv, req.user.id);
+      const enriched = await conversationRepository.enrichConversation(
+        conv,
+        req.user.id,
+      );
       return res.status(200).json({ conversation: enriched });
     } catch (error) {
       console.error('Error fetching conversation:', error);
@@ -42,29 +49,43 @@ export const conversationController = {
       }
 
       if (recipientId === req.user.id) {
-        return res.status(400).json({ message: 'Cannot create a direct conversation with yourself.' });
+        return res.status(400).json({
+          message: 'Cannot create a direct conversation with yourself.',
+        });
       }
 
       const recipient = await userRepository.findById(recipientId);
       if (!recipient) {
-        return res.status(404).json({ message: 'Recipient user does not exist.' });
+        return res
+          .status(404)
+          .json({ message: 'Recipient user does not exist.' });
       }
 
-      const conv = await conversationRepository.createDirect(req.user.id, recipientId);
-      const enriched = await conversationRepository.enrichConversation(conv, req.user.id);
+      const conv = await conversationRepository.createDirect(
+        req.user.id,
+        recipientId,
+      );
+      const enriched = await conversationRepository.enrichConversation(
+        conv,
+        req.user.id,
+      );
 
-      // Notify recipient via socket if connected
       const io = req.app.get('io');
       if (io) {
         io.to(`user:${recipientId}`).emit('conversation:created', {
-          conversation: await conversationRepository.enrichConversation(conv, recipientId)
+          conversation: await conversationRepository.enrichConversation(
+            conv,
+            recipientId,
+          ),
         });
       }
 
       return res.status(201).json({ conversation: enriched });
     } catch (error) {
       console.error('Error creating direct conversation:', error);
-      return res.status(500).json({ message: 'Failed to create direct conversation.' });
+      return res
+        .status(500)
+        .json({ message: 'Failed to create direct conversation.' });
     }
   },
 
@@ -79,17 +100,23 @@ export const conversationController = {
         name: name.trim(),
         description: description ? description.trim() : '',
         createdById: req.user.id,
-        participantIds
+        participantIds,
       });
 
-      const enriched = await conversationRepository.enrichConversation(conv, req.user.id);
+      const enriched = await conversationRepository.enrichConversation(
+        conv,
+        req.user.id,
+      );
 
       const io = req.app.get('io');
       if (io) {
         for (const p of conv.participants) {
           if (p.userId !== req.user.id) {
-            const recipientConv = await conversationRepository.enrichConversation(conv, p.userId);
-            io.to(`user:${p.userId}`).emit('conversation:created', { conversation: recipientConv });
+            const recipientConv =
+              await conversationRepository.enrichConversation(conv, p.userId);
+            io.to(`user:${p.userId}`).emit('conversation:created', {
+              conversation: recipientConv,
+            });
           }
         }
       }
@@ -108,20 +135,32 @@ export const conversationController = {
 
       const isMember = await conversationRepository.isMember(id, req.user.id);
       if (!isMember) {
-        return res.status(403).json({ message: 'Access denied: You are not a member of this conversation.' });
+        return res.status(403).json({
+          message: 'Access denied: You are not a member of this conversation.',
+        });
       }
 
       const conv = await conversationRepository.findById(id);
       if (!conv || conv.type !== 'group') {
-        return res.status(400).json({ message: 'Can only update group conversations.' });
+        return res
+          .status(400)
+          .json({ message: 'Can only update group conversations.' });
       }
 
-      const updated = await conversationRepository.update(id, { name, description });
-      const enriched = await conversationRepository.enrichConversation(updated, req.user.id);
+      const updated = await conversationRepository.update(id, {
+        name,
+        description,
+      });
+      const enriched = await conversationRepository.enrichConversation(
+        updated,
+        req.user.id,
+      );
 
       const io = req.app.get('io');
       if (io) {
-        io.to(`conversation:${id}`).emit('conversation:updated', { conversation: enriched });
+        io.to(`conversation:${id}`).emit('conversation:updated', {
+          conversation: enriched,
+        });
       }
 
       return res.status(200).json({ conversation: enriched });
@@ -142,12 +181,16 @@ export const conversationController = {
 
       const conv = await conversationRepository.findById(id);
       if (!conv || conv.type !== 'group') {
-        return res.status(400).json({ message: 'Target conversation is not a valid group.' });
+        return res
+          .status(400)
+          .json({ message: 'Target conversation is not a valid group.' });
       }
 
       const isMember = await conversationRepository.isMember(id, req.user.id);
       if (!isMember) {
-        return res.status(403).json({ message: 'Only current members can add people to the group.' });
+        return res.status(403).json({
+          message: 'Only current members can add people to the group.',
+        });
       }
 
       const userToAdd = await userRepository.findById(userId);
@@ -156,16 +199,26 @@ export const conversationController = {
       }
 
       const updated = await conversationRepository.addMember(id, userId);
-      const enriched = await conversationRepository.enrichConversation(updated, req.user.id);
+      const enriched = await conversationRepository.enrichConversation(
+        updated,
+        req.user.id,
+      );
 
       const io = req.app.get('io');
       if (io) {
-        const addedUserConv = await conversationRepository.enrichConversation(updated, userId);
-        io.to(`user:${userId}`).emit('conversation:created', { conversation: addedUserConv });
-        io.to(`conversation:${id}`).emit('conversation:updated', { conversation: enriched });
+        const addedUserConv = await conversationRepository.enrichConversation(
+          updated,
+          userId,
+        );
+        io.to(`user:${userId}`).emit('conversation:created', {
+          conversation: addedUserConv,
+        });
+        io.to(`conversation:${id}`).emit('conversation:updated', {
+          conversation: enriched,
+        });
         io.to(`conversation:${id}`).emit('member:added', {
           conversationId: id,
-          user: userRepository.sanitizeUser(userToAdd)
+          user: userRepository.sanitizeUser(userToAdd),
         });
       }
 
@@ -182,32 +235,54 @@ export const conversationController = {
 
       const conv = await conversationRepository.findById(id);
       if (!conv || conv.type !== 'group') {
-        return res.status(400).json({ message: 'Target conversation is not a valid group.' });
+        return res
+          .status(400)
+          .json({ message: 'Target conversation is not a valid group.' });
       }
 
-      const currentMembership = conv.participants.find((p) => p.userId === req.user.id);
+      const currentMembership = conv.participants.find(
+        (p) => p.userId === req.user.id,
+      );
       if (!currentMembership) {
-        return res.status(403).json({ message: 'You are not a member of this group.' });
+        return res
+          .status(403)
+          .json({ message: 'You are not a member of this group.' });
       }
 
       const isSelfLeave = req.user.id === userId;
-      const isAdmin = currentMembership.role === 'admin' || conv.createdBy === req.user.id;
+      const isAdmin =
+        currentMembership.role === 'admin' || conv.createdBy === req.user.id;
 
       if (!isSelfLeave && !isAdmin) {
-        return res.status(403).json({ message: 'Only group admins can remove other members.' });
+        return res
+          .status(403)
+          .json({ message: 'Only group admins can remove other members.' });
       }
 
       const updated = await conversationRepository.removeMember(id, userId);
-      const enriched = await conversationRepository.enrichConversation(updated, req.user.id);
+      const enriched = await conversationRepository.enrichConversation(
+        updated,
+        req.user.id,
+      );
 
       const io = req.app.get('io');
       if (io) {
-        io.to(`user:${userId}`).emit('conversation:removed', { conversationId: id });
-        io.to(`conversation:${id}`).emit('conversation:updated', { conversation: enriched });
-        io.to(`conversation:${id}`).emit('member:removed', { conversationId: id, userId });
+        io.to(`user:${userId}`).emit('conversation:removed', {
+          conversationId: id,
+        });
+        io.to(`conversation:${id}`).emit('conversation:updated', {
+          conversation: enriched,
+        });
+        io.to(`conversation:${id}`).emit('member:removed', {
+          conversationId: id,
+          userId,
+        });
       }
 
-      return res.status(200).json({ conversation: enriched, message: 'Member removed successfully.' });
+      return res.status(200).json({
+        conversation: enriched,
+        message: 'Member removed successfully.',
+      });
     } catch (error) {
       console.error('Error removing member:', error);
       return res.status(500).json({ message: 'Failed to remove member.' });
@@ -219,11 +294,14 @@ export const conversationController = {
       const { id } = req.params;
       const isMember = await conversationRepository.isMember(id, req.user.id);
       if (!isMember) {
-        return res.status(403).json({ message: 'Not a member of this conversation.' });
+        return res
+          .status(403)
+          .json({ message: 'Not a member of this conversation.' });
       }
 
       await conversationRepository.resetUnread(id, req.user.id);
-      const updatedMessageIds = await messageRepository.markConversationMessagesRead(id, req.user.id);
+      const updatedMessageIds =
+        await messageRepository.markConversationMessagesRead(id, req.user.id);
 
       const io = req.app.get('io');
       if (io) {
@@ -231,14 +309,21 @@ export const conversationController = {
           conversationId: id,
           readerId: req.user.id,
           readAt: new Date(),
-          updatedMessageIds
+          updatedMessageIds,
         });
       }
 
-      return res.status(200).json({ success: true, conversationId: id, unreadCount: 0, updatedMessageIds });
+      return res.status(200).json({
+        success: true,
+        conversationId: id,
+        unreadCount: 0,
+        updatedMessageIds,
+      });
     } catch (error) {
       console.error('Error marking as read:', error);
-      return res.status(500).json({ message: 'Failed to mark conversation as read.' });
+      return res
+        .status(500)
+        .json({ message: 'Failed to mark conversation as read.' });
     }
   },
 
@@ -252,15 +337,22 @@ export const conversationController = {
 
       const isMember = conv.participants.some((p) => p.userId === req.user.id);
       if (!isMember) {
-        return res.status(403).json({ message: 'Access denied: You are not a member of this conversation.' });
+        return res.status(403).json({
+          message: 'Access denied: You are not a member of this conversation.',
+        });
       }
 
       // If group conversation, only group admin or creator can delete the entire group
       if (conv.type === 'group') {
-        const membership = conv.participants.find((p) => p.userId === req.user.id);
-        const isAdmin = membership?.role === 'admin' || conv.createdBy === req.user.id;
+        const membership = conv.participants.find(
+          (p) => p.userId === req.user.id,
+        );
+        const isAdmin =
+          membership?.role === 'admin' || conv.createdBy === req.user.id;
         if (!isAdmin) {
-          return res.status(403).json({ message: 'Only group admins can delete the entire group chat.' });
+          return res.status(403).json({
+            message: 'Only group admins can delete the entire group chat.',
+          });
         }
       }
 
@@ -270,20 +362,33 @@ export const conversationController = {
 
       const io = req.app.get('io');
       if (io) {
-        // Emit to room and to individual participant rooms
-        io.to(`conversation:${id}`).emit('conversation:removed', { conversationId: id });
-        io.to(`conversation:${id}`).emit('conversation:deleted', { conversationId: id });
+        io.to(`conversation:${id}`).emit('conversation:removed', {
+          conversationId: id,
+        });
+        io.to(`conversation:${id}`).emit('conversation:deleted', {
+          conversationId: id,
+        });
 
         for (const userId of participantIds) {
-          io.to(`user:${userId}`).emit('conversation:removed', { conversationId: id });
-          io.to(`user:${userId}`).emit('conversation:deleted', { conversationId: id });
+          io.to(`user:${userId}`).emit('conversation:removed', {
+            conversationId: id,
+          });
+          io.to(`user:${userId}`).emit('conversation:deleted', {
+            conversationId: id,
+          });
         }
       }
 
-      return res.status(200).json({ success: true, conversationId: id, message: 'Conversation deleted successfully.' });
+      return res.status(200).json({
+        success: true,
+        conversationId: id,
+        message: 'Conversation deleted successfully.',
+      });
     } catch (error) {
       console.error('Error deleting conversation:', error);
-      return res.status(500).json({ message: 'Failed to delete conversation.' });
+      return res
+        .status(500)
+        .json({ message: 'Failed to delete conversation.' });
     }
-  }
+  },
 };

@@ -1,4 +1,3 @@
-
 import mongoose from 'mongoose';
 import Message from '../models/Message.js';
 import { userRepository } from './userRepository.js';
@@ -17,7 +16,7 @@ export const messageRepository = {
       isDeleted: false,
       deletedAt: null,
       readBy: [{ userId: senderId, readAt: new Date() }],
-      reactions: []
+      reactions: [],
     });
 
     const msgObj = message.toJSON();
@@ -38,7 +37,6 @@ export const messageRepository = {
     return this._normalize(msg);
   },
 
-  // Cursor-based pagination
   async findByConversationId(conversationId, { before, limit = 30 } = {}) {
     const pageSize = Math.min(Math.max(Number(limit) || 30, 1), 100);
     const filter = { conversationId };
@@ -46,7 +44,7 @@ export const messageRepository = {
     if (before && mongoose.isValidObjectId(before)) {
       const cursor = await Message.findOne({
         _id: before,
-        conversationId
+        conversationId,
       }).select('createdAt');
 
       if (cursor) {
@@ -66,7 +64,6 @@ export const messageRepository = {
       .reverse()
       .map((msg) => this._normalize(msg));
 
-    // Attach sender profiles
     for (const msg of page) {
       const sender = await userRepository.findById(msg.senderId);
       msg.sender = sender
@@ -77,7 +74,7 @@ export const messageRepository = {
     return {
       messages: page,
       hasMore,
-      nextCursor: hasMore ? page[0]?.id : null
+      nextCursor: hasMore ? page[0]?.id : null,
     };
   },
 
@@ -91,10 +88,10 @@ export const messageRepository = {
           text: encryptText(text.trim()),
           isEdited: true,
           editedAt: new Date(),
-          updatedAt: new Date()
-        }
+          updatedAt: new Date(),
+        },
       },
-      { new: true, runValidators: true }
+      { new: true, runValidators: true },
     ).lean();
 
     if (!msg) return null;
@@ -111,10 +108,10 @@ export const messageRepository = {
           isDeleted: true,
           text: encryptText('This message was deleted'),
           deletedAt: new Date(),
-          updatedAt: new Date()
-        }
+          updatedAt: new Date(),
+        },
       },
-      { new: true }
+      { new: true },
     ).lean();
 
     if (!msg) return null;
@@ -125,7 +122,7 @@ export const messageRepository = {
     const unread = await Message.find({
       conversationId,
       senderId: { $ne: readerId },
-      'readBy.userId': { $ne: readerId }
+      'readBy.userId': { $ne: readerId },
     }).select('_id');
 
     if (!unread.length) return [];
@@ -136,9 +133,9 @@ export const messageRepository = {
       { _id: { $in: ids } },
       {
         $push: {
-          readBy: { userId: readerId, readAt: new Date() }
-        }
-      }
+          readBy: { userId: readerId, readAt: new Date() },
+        },
+      },
     );
 
     return ids.map((id) => id.toString());
@@ -151,9 +148,7 @@ export const messageRepository = {
     if (!msg || msg.isDeleted) return null;
 
     const existingIdx = msg.reactions.findIndex(
-      (r) =>
-        r.userId.toString() === userId.toString() &&
-        r.emoji === emoji
+      (r) => r.userId.toString() === userId.toString() && r.emoji === emoji,
     );
 
     if (existingIdx !== -1) {
@@ -163,7 +158,7 @@ export const messageRepository = {
         emoji,
         userId,
         username,
-        createdAt: new Date()
+        createdAt: new Date(),
       });
     }
 
@@ -173,7 +168,6 @@ export const messageRepository = {
     return this._normalize(msg.toObject());
   },
 
-  // Convert MongoDB ObjectIds into strings and decrypt text for API responses
   _normalize(doc) {
     const obj = { ...doc };
 
@@ -196,21 +190,17 @@ export const messageRepository = {
     if (obj.readBy) {
       obj.readBy = obj.readBy.map((r) => ({
         ...r,
-        userId: r.userId?.toString
-          ? r.userId.toString()
-          : r.userId
+        userId: r.userId?.toString ? r.userId.toString() : r.userId,
       }));
     }
 
     if (obj.reactions) {
       obj.reactions = obj.reactions.map((r) => ({
         ...r,
-        userId: r.userId?.toString
-          ? r.userId.toString()
-          : r.userId
+        userId: r.userId?.toString ? r.userId.toString() : r.userId,
       }));
     }
 
     return obj;
-  }
+  },
 };

@@ -1,4 +1,3 @@
-
 import mongoose from 'mongoose';
 import Conversation from '../models/Conversation.js';
 import UnreadCount from '../models/UnreadCount.js';
@@ -23,7 +22,7 @@ export const conversationRepository = {
     const conv = await Conversation.findOne({
       type: 'direct',
       'participants.userId': { $all: [user1Id, user2Id] },
-      participants: { $size: 2 }
+      participants: { $size: 2 },
     }).lean();
 
     if (!conv) return null;
@@ -44,14 +43,14 @@ export const conversationRepository = {
         createdBy: user1Id,
         participants: [
           { userId: user1Id, role: 'member', joinedAt: now },
-          { userId: user2Id, role: 'member', joinedAt: now }
+          { userId: user2Id, role: 'member', joinedAt: now },
         ],
-        lastMessage: null
+        lastMessage: null,
       });
 
       await UnreadCount.insertMany([
         { conversationId: conv._id, userId: user1Id, count: 0 },
-        { conversationId: conv._id, userId: user2Id, count: 0 }
+        { conversationId: conv._id, userId: user2Id, count: 0 },
       ]);
 
       return this._normalize(conv.toObject());
@@ -65,14 +64,19 @@ export const conversationRepository = {
     }
   },
 
-  async createGroup({ name, description = '', createdById, participantIds = [] }) {
+  async createGroup({
+    name,
+    description = '',
+    createdById,
+    participantIds = [],
+  }) {
     const now = new Date();
     const uniqueIds = Array.from(new Set([createdById, ...participantIds]));
 
     const participants = uniqueIds.map((userId) => ({
       userId,
       role: userId === createdById ? 'admin' : 'member',
-      joinedAt: now
+      joinedAt: now,
     }));
 
     const conv = await Conversation.create({
@@ -81,15 +85,15 @@ export const conversationRepository = {
       description: description ? description.trim() : '',
       createdBy: createdById,
       participants,
-      lastMessage: null
+      lastMessage: null,
     });
 
     await UnreadCount.insertMany(
       uniqueIds.map((userId) => ({
         conversationId: conv._id,
         userId,
-        count: 0
-      }))
+        count: 0,
+      })),
     );
 
     return this._normalize(conv.toObject({ transform: false }));
@@ -97,7 +101,7 @@ export const conversationRepository = {
 
   async findByUserId(userId) {
     const conversations = await Conversation.find({
-      'participants.userId': userId
+      'participants.userId': userId,
     }).lean();
 
     const enrichedList = [];
@@ -128,7 +132,7 @@ export const conversationRepository = {
 
     const conv = await Conversation.findOne({
       _id: conversationId,
-      'participants.userId': userId
+      'participants.userId': userId,
     }).lean();
 
     return !!conv;
@@ -141,14 +145,14 @@ export const conversationRepository = {
     if (!conv || conv.type !== 'group') return null;
 
     const alreadyMember = conv.participants.some(
-      (p) => p.userId.toString() === userId.toString()
+      (p) => p.userId.toString() === userId.toString(),
     );
 
     if (!alreadyMember) {
       conv.participants.push({
         userId,
         role,
-        joinedAt: new Date()
+        joinedAt: new Date(),
       });
 
       conv.updatedAt = new Date();
@@ -157,7 +161,7 @@ export const conversationRepository = {
       await UnreadCount.findOneAndUpdate(
         { conversationId, userId },
         { $setOnInsert: { count: 0 } },
-        { upsert: true }
+        { upsert: true },
       );
     }
 
@@ -171,7 +175,7 @@ export const conversationRepository = {
     if (!conv || conv.type !== 'group') return null;
 
     conv.participants = conv.participants.filter(
-      (p) => p.userId.toString() !== userId.toString()
+      (p) => p.userId.toString() !== userId.toString(),
     );
 
     conv.updatedAt = new Date();
@@ -200,7 +204,7 @@ export const conversationRepository = {
     const conv = await Conversation.findByIdAndUpdate(
       conversationId,
       { $set: updateFields },
-      { new: true, runValidators: true }
+      { new: true, runValidators: true },
     ).lean();
 
     if (!conv) return null;
@@ -217,9 +221,9 @@ export const conversationRepository = {
         text: encryptText(messageSummary.text),
         senderId: messageSummary.senderId,
         senderName: messageSummary.senderName,
-        createdAt: messageSummary.createdAt
+        createdAt: messageSummary.createdAt,
       },
-      updatedAt: new Date()
+      updatedAt: new Date(),
     });
   },
 
@@ -228,7 +232,7 @@ export const conversationRepository = {
 
     const doc = await UnreadCount.findOne({
       conversationId,
-      userId
+      userId,
     }).lean();
 
     return doc ? doc.count : 0;
@@ -247,7 +251,7 @@ export const conversationRepository = {
     if (otherUserIds.length > 0) {
       await UnreadCount.updateMany(
         { conversationId, userId: { $in: otherUserIds } },
-        { $inc: { count: 1 } }
+        { $inc: { count: 1 } },
       );
     }
   },
@@ -258,7 +262,7 @@ export const conversationRepository = {
     await UnreadCount.findOneAndUpdate(
       { conversationId, userId },
       { count: 0 },
-      { upsert: true }
+      { upsert: true },
     );
   },
 
@@ -267,10 +271,7 @@ export const conversationRepository = {
 
     const copy = JSON.parse(JSON.stringify(conv));
 
-    copy.unreadCount = await this.getUnreadCount(
-      conv.id,
-      currentUserId
-    );
+    copy.unreadCount = await this.getUnreadCount(conv.id, currentUserId);
 
     const detailedParticipants = [];
 
@@ -281,7 +282,7 @@ export const conversationRepository = {
         detailedParticipants.push({
           ...userRepository.sanitizeUser(user),
           role: p.role,
-          joinedAt: p.joinedAt
+          joinedAt: p.joinedAt,
         });
       }
     }
@@ -290,13 +291,10 @@ export const conversationRepository = {
 
     if (copy.type === 'direct') {
       const other =
-        detailedParticipants.find(
-          (p) => p.id !== currentUserId.toString()
-        ) || detailedParticipants[0];
+        detailedParticipants.find((p) => p.id !== currentUserId.toString()) ||
+        detailedParticipants[0];
 
-      copy.displayName = other
-        ? other.fullName || other.username
-        : 'Chat';
+      copy.displayName = other ? other.fullName || other.username : 'Chat';
 
       copy.otherUser = other || null;
     } else {
@@ -336,9 +334,7 @@ export const conversationRepository = {
     if (obj.participants) {
       obj.participants = obj.participants.map((p) => ({
         ...p,
-        userId: p.userId?.toString
-          ? p.userId.toString()
-          : p.userId
+        userId: p.userId?.toString ? p.userId.toString() : p.userId,
       }));
     }
 
@@ -358,5 +354,5 @@ export const conversationRepository = {
     }
 
     return obj;
-  }
+  },
 };

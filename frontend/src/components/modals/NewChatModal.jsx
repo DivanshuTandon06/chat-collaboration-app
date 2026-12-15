@@ -94,16 +94,33 @@ export const NewChatModal = ({ onClose }) => {
                     disabled={isSubmitting}
                   >
                     <div className="user-picker-avatar-wrap">
-                      <img src={u.avatarUrl} alt={u.fullName} className="user-picker-avatar" />
-                      <span className={`presence-dot ${online ? 'online' : 'offline'}`}></span>
+                      <img
+                        src={u.avatarUrl}
+                        alt={u.fullName}
+                        className="user-picker-avatar"
+                      />
+                      <span
+                        className={`presence-dot ${online ? 'online' : 'offline'}`}
+                      ></span>
                     </div>
 
                     <div className="user-picker-info">
-                      <span className="user-picker-name">{u.fullName || u.username}</span>
-                      <span className="user-picker-handle">@{u.username} • {online ? 'Online' : 'Offline'}</span>
+                      <span className="user-picker-name">
+                        {u.fullName || u.username}
+                      </span>
+                      <span className="user-picker-handle">
+                        @{u.username} • {online ? 'Online' : 'Offline'}
+                      </span>
                     </div>
 
-                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                    <svg
+                      width="18"
+                      height="18"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="2"
+                    >
                       <polyline points="9 18 15 12 9 6"></polyline>
                     </svg>
                   </button>

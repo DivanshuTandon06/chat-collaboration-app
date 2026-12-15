@@ -15,5 +15,5 @@ ReactDOM.createRoot(document.getElementById('root')).render(
         </ChatProvider>
       </SocketProvider>
     </AuthProvider>
-  </React.StrictMode>
+  </React.StrictMode>,
 );

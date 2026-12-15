@@ -6,7 +6,11 @@ import { MessageBubble } from './MessageBubble';
 import { TypingIndicator } from './TypingIndicator';
 import { EditMessageModal } from '../modals/EditMessageModal';
 
-export const ChatArea = ({ onOpenGroupDetails, onBackToSidebar, isGroupDetailsOpen }) => {
+export const ChatArea = ({
+  onOpenGroupDetails,
+  onBackToSidebar,
+  isGroupDetailsOpen,
+}) => {
   const { user: currentUser } = useAuth();
   const {
     activeConversation,
@@ -21,7 +25,7 @@ export const ChatArea = ({ onOpenGroupDetails, onBackToSidebar, isGroupDetailsOp
     deleteMessage,
     deleteConversation,
     startTyping,
-    stopTyping
+    stopTyping,
   } = useChat();
 
   const { isUserOnline } = useSocket();
@@ -35,9 +39,9 @@ export const ChatArea = ({ onOpenGroupDetails, onBackToSidebar, isGroupDetailsOp
 
   const isDirect = activeConversation?.type === 'direct';
   const otherUser = activeConversation?.otherUser;
-  const isRecipientOnline = isDirect && otherUser ? isUserOnline(otherUser.id) : false;
+  const isRecipientOnline =
+    isDirect && otherUser ? isUserOnline(otherUser.id) : false;
 
-  // Auto-scroll to bottom on messages change
   const scrollToBottom = () => {
     messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
   };
@@ -46,7 +50,6 @@ export const ChatArea = ({ onOpenGroupDetails, onBackToSidebar, isGroupDetailsOp
     scrollToBottom();
   }, [activeMessages, currentTypingUsers]);
 
-  // Focus input when conversation changes
   useEffect(() => {
     if (activeConversationId) {
       inputRef.current?.focus();
@@ -102,8 +105,13 @@ export const ChatArea = ({ onOpenGroupDetails, onBackToSidebar, isGroupDetailsOp
   };
 
   const isGroup = activeConversation?.type === 'group';
-  const currentMembership = activeConversation?.participants?.find((p) => p.id === currentUser?.id);
-  const isGroupAdmin = isGroup && (currentMembership?.role === 'admin' || activeConversation?.createdBy === currentUser?.id);
+  const currentMembership = activeConversation?.participants?.find(
+    (p) => p.id === currentUser?.id,
+  );
+  const isGroupAdmin =
+    isGroup &&
+    (currentMembership?.role === 'admin' ||
+      activeConversation?.createdBy === currentUser?.id);
   const canDelete = isDirect || isGroupAdmin;
 
   const handleDeleteConversation = async () => {
@@ -123,29 +131,39 @@ export const ChatArea = ({ onOpenGroupDetails, onBackToSidebar, isGroupDetailsOp
     }
   };
 
-  // 1. Tasteful Empty State only when NO conversation is selected
   if (!activeConversationId || !activeConversation) {
     return (
       <main className="chat-area empty-chat-state">
         <div className="empty-chat-card">
           <div className="empty-chat-icon">
-            <svg width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6">
+            <svg
+              width="38"
+              height="38"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.6"
+            >
               <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
             </svg>
           </div>
           <h3 className="empty-chat-title">Select a Conversation</h3>
           <p className="empty-chat-desc">
-            Choose an existing direct message or group channel from the sidebar to view conversation history and collaborate in real-time.
+            Choose an existing direct message or group channel from the sidebar
+            to view conversation history and collaborate in real-time.
           </p>
           <div className="empty-quick-hint">
-            <span>Use the <strong>New Direct Chat</strong> or <strong>New Group</strong> buttons in the navigation rail to connect with teammates.</span>
+            <span>
+              Use the <strong>New Direct Chat</strong> or{' '}
+              <strong>New Group</strong> buttons in the navigation rail to
+              connect with teammates.
+            </span>
           </div>
         </div>
       </main>
     );
   }
 
-  // 2. Active Conversation View
   return (
     <main className="chat-area">
       {/* Refined Conversation Header */}
@@ -166,7 +184,10 @@ export const ChatArea = ({ onOpenGroupDetails, onBackToSidebar, isGroupDetailsOp
             {isDirect ? (
               <>
                 <img
-                  src={otherUser?.avatarUrl || `https://api.dicebear.com/7.x/initials/svg?seed=${activeConversation.displayName}`}
+                  src={
+                    otherUser?.avatarUrl ||
+                    `https://api.dicebear.com/7.x/initials/svg?seed=${activeConversation.displayName}`
+                  }
                   alt={activeConversation.displayName}
                   className="chat-header-avatar"
                 />
@@ -188,7 +209,9 @@ export const ChatArea = ({ onOpenGroupDetails, onBackToSidebar, isGroupDetailsOp
                   />
                 ))}
                 {activeConversation.participants?.length > 3 && (
-                  <span className="stack-more">+{activeConversation.participants.length - 3}</span>
+                  <span className="stack-more">
+                    +{activeConversation.participants.length - 3}
+                  </span>
                 )}
               </div>
             )}
@@ -196,8 +219,14 @@ export const ChatArea = ({ onOpenGroupDetails, onBackToSidebar, isGroupDetailsOp
 
           <div className="chat-header-text">
             <div className="header-title-row">
-              <h2 className="chat-header-title">{activeConversation.displayName}</h2>
-              <span className={isDirect ? 'header-pill-direct' : 'header-pill-group'}>
+              <h2 className="chat-header-title">
+                {activeConversation.displayName}
+              </h2>
+              <span
+                className={
+                  isDirect ? 'header-pill-direct' : 'header-pill-group'
+                }
+              >
                 {isDirect ? 'Direct' : 'Group'}
               </span>
             </div>
@@ -206,12 +235,16 @@ export const ChatArea = ({ onOpenGroupDetails, onBackToSidebar, isGroupDetailsOp
                 isRecipientOnline ? (
                   <span className="text-online">● Active now on Socket.IO</span>
                 ) : (
-                  <span className="text-offline">○ Offline • Messages delivered instantly</span>
+                  <span className="text-offline">
+                    ○ Offline • Messages delivered instantly
+                  </span>
                 )
               ) : (
                 <span>
                   {activeConversation.participants?.length || 0} members
-                  {activeConversation.description ? ` • ${activeConversation.description}` : ''}
+                  {activeConversation.description
+                    ? ` • ${activeConversation.description}`
+                    : ''}
                 </span>
               )}
             </div>
@@ -220,9 +253,16 @@ export const ChatArea = ({ onOpenGroupDetails, onBackToSidebar, isGroupDetailsOp
 
         <div className="chat-header-actions">
           {isDirect ? (
-            <div className="direct-user-chip" title="Direct conversation recipient">
-              <span className="chip-username">@{otherUser?.username || 'member'}</span>
-              <span className={`status-dot-sm ${isRecipientOnline ? 'online' : 'offline'}`}></span>
+            <div
+              className="direct-user-chip"
+              title="Direct conversation recipient"
+            >
+              <span className="chip-username">
+                @{otherUser?.username || 'member'}
+              </span>
+              <span
+                className={`status-dot-sm ${isRecipientOnline ? 'online' : 'offline'}`}
+              ></span>
             </div>
           ) : (
             <button
@@ -231,13 +271,22 @@ export const ChatArea = ({ onOpenGroupDetails, onBackToSidebar, isGroupDetailsOp
               onClick={onOpenGroupDetails}
               title="View channel members and settings"
             >
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+              <svg
+                width="16"
+                height="16"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+              >
                 <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
                 <circle cx="9" cy="7" r="4"></circle>
                 <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
                 <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
               </svg>
-              <span>Members ({activeConversation.participants?.length || 0})</span>
+              <span>
+                Members ({activeConversation.participants?.length || 0})
+              </span>
             </button>
           )}
 
@@ -247,9 +296,20 @@ export const ChatArea = ({ onOpenGroupDetails, onBackToSidebar, isGroupDetailsOp
               className="btn-delete-convo"
               onClick={handleDeleteConversation}
               disabled={isDeletingChat}
-              title={isDirect ? 'Delete whole chat' : 'Delete group for everyone'}
+              title={
+                isDirect ? 'Delete whole chat' : 'Delete group for everyone'
+              }
             >
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+              <svg
+                width="16"
+                height="16"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              >
                 <polyline points="3 6 5 6 21 6"></polyline>
                 <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
                 <line x1="10" y1="11" x2="10" y2="17"></line>
@@ -269,13 +329,23 @@ export const ChatArea = ({ onOpenGroupDetails, onBackToSidebar, isGroupDetailsOp
             <div className="intro-avatar-wrap">
               {isDirect ? (
                 <img
-                  src={otherUser?.avatarUrl || `https://api.dicebear.com/7.x/initials/svg?seed=${activeConversation.displayName}`}
+                  src={
+                    otherUser?.avatarUrl ||
+                    `https://api.dicebear.com/7.x/initials/svg?seed=${activeConversation.displayName}`
+                  }
                   alt={activeConversation.displayName}
                   className="intro-avatar"
                 />
               ) : (
                 <div className="intro-group-avatar">
-                  <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                  <svg
+                    width="26"
+                    height="26"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2"
+                  >
                     <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
                     <circle cx="9" cy="7" r="4"></circle>
                     <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
@@ -288,7 +358,8 @@ export const ChatArea = ({ onOpenGroupDetails, onBackToSidebar, isGroupDetailsOp
             <p className="intro-description">
               {isDirect
                 ? `This is the start of your direct messaging history with ${activeConversation.displayName}.`
-                : activeConversation.description || `Welcome to the ${activeConversation.displayName} collaboration channel.`}
+                : activeConversation.description ||
+                  `Welcome to the ${activeConversation.displayName} collaboration channel.`}
             </p>
             <div className="conversation-date-divider">
               <span className="divider-label">Today</span>
@@ -297,8 +368,15 @@ export const ChatArea = ({ onOpenGroupDetails, onBackToSidebar, isGroupDetailsOp
 
           {/* Messages list */}
           {canLoadOlderMessages && (
-            <button type="button" className="btn-secondary" onClick={loadOlderMessages} disabled={isLoadingMessages}>
-              {isLoadingMessages ? 'Loading older messages…' : 'Load older messages'}
+            <button
+              type="button"
+              className="btn-secondary"
+              onClick={loadOlderMessages}
+              disabled={isLoadingMessages}
+            >
+              {isLoadingMessages
+                ? 'Loading older messages…'
+                : 'Load older messages'}
             </button>
           )}
           {isLoadingMessages && activeMessages.length === 0 ? (
@@ -351,7 +429,14 @@ export const ChatArea = ({ onOpenGroupDetails, onBackToSidebar, isGroupDetailsOp
             ) : (
               <>
                 <span className="send-btn-label">Send</span>
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2">
+                <svg
+                  width="16"
+                  height="16"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2.2"
+                >
                   <line x1="22" y1="2" x2="11" y2="13"></line>
                   <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
                 </svg>

@@ -9,7 +9,7 @@ export const Sidebar = ({ onOpenNewChat, onOpenNewGroup }) => {
     activeConversationId,
     selectConversation,
     deleteConversation,
-    isLoadingConversations
+    isLoadingConversations,
   } = useChat();
   const { isUserOnline } = useSocket();
   const { user: currentUser } = useAuth();
@@ -18,17 +18,20 @@ export const Sidebar = ({ onOpenNewChat, onOpenNewGroup }) => {
   const [filterType, setFilterType] = useState('all'); // 'all' | 'direct' | 'group'
 
   const filteredConversations = conversations.filter((conv) => {
-    // Type filter
     if (filterType !== 'all' && conv.type !== filterType) {
       return false;
     }
 
-    // Search query filter
     if (!searchQuery.trim()) return true;
     const q = searchQuery.toLowerCase();
 
-    if (conv.displayName && conv.displayName.toLowerCase().includes(q)) return true;
-    if (conv.lastMessage?.text && conv.lastMessage.text.toLowerCase().includes(q)) return true;
+    if (conv.displayName && conv.displayName.toLowerCase().includes(q))
+      return true;
+    if (
+      conv.lastMessage?.text &&
+      conv.lastMessage.text.toLowerCase().includes(q)
+    )
+      return true;
 
     return false;
   });
@@ -45,7 +48,10 @@ export const Sidebar = ({ onOpenNewChat, onOpenNewGroup }) => {
       date.getFullYear() === now.getFullYear();
 
     if (isToday) {
-      return date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+      return date.toLocaleTimeString([], {
+        hour: '2-digit',
+        minute: '2-digit',
+      });
     }
     return date.toLocaleDateString([], { month: 'short', day: 'numeric' });
   };
@@ -56,7 +62,9 @@ export const Sidebar = ({ onOpenNewChat, onOpenNewGroup }) => {
     const isGroupAdmin =
       conv.type === 'group' &&
       (conv.createdBy === currentUser?.id ||
-        conv.participants?.some((p) => p.id === currentUser?.id && p.role === 'admin'));
+        conv.participants?.some(
+          (p) => p.id === currentUser?.id && p.role === 'admin',
+        ));
 
     if (conv.type === 'group' && !isGroupAdmin) {
       alert('Only group admins can delete this group.');
@@ -80,7 +88,14 @@ export const Sidebar = ({ onOpenNewChat, onOpenNewGroup }) => {
     <aside className="chat-sidebar">
       <div className="sidebar-header">
         <div className="sidebar-search">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+          <svg
+            width="16"
+            height="16"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2"
+          >
             <circle cx="11" cy="11" r="8"></circle>
             <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
           </svg>
@@ -136,11 +151,19 @@ export const Sidebar = ({ onOpenNewChat, onOpenNewGroup }) => {
           <div className="conversations-empty">
             <p>No conversations found</p>
             <div className="empty-actions">
-              <button type="button" className="btn-link" onClick={onOpenNewChat}>
+              <button
+                type="button"
+                className="btn-link"
+                onClick={onOpenNewChat}
+              >
                 Start a 1-to-1 chat
               </button>
               <span>or</span>
-              <button type="button" className="btn-link" onClick={onOpenNewGroup}>
+              <button
+                type="button"
+                className="btn-link"
+                onClick={onOpenNewGroup}
+              >
                 Create a group
               </button>
             </div>
@@ -150,7 +173,8 @@ export const Sidebar = ({ onOpenNewChat, onOpenNewGroup }) => {
             const isSelected = conv.id === activeConversationId;
             const isDirect = conv.type === 'direct';
             const otherUser = conv.otherUser;
-            const isRecipientOnline = isDirect && otherUser ? isUserOnline(otherUser.id) : false;
+            const isRecipientOnline =
+              isDirect && otherUser ? isUserOnline(otherUser.id) : false;
             const unreadCount = conv.unreadCount || 0;
 
             return (
@@ -163,7 +187,10 @@ export const Sidebar = ({ onOpenNewChat, onOpenNewGroup }) => {
                   {isDirect ? (
                     <>
                       <img
-                        src={otherUser?.avatarUrl || `https://api.dicebear.com/7.x/initials/svg?seed=${conv.displayName}`}
+                        src={
+                          otherUser?.avatarUrl ||
+                          `https://api.dicebear.com/7.x/initials/svg?seed=${conv.displayName}`
+                        }
                         alt={conv.displayName}
                         className="item-avatar"
                       />
@@ -174,7 +201,14 @@ export const Sidebar = ({ onOpenNewChat, onOpenNewGroup }) => {
                     </>
                   ) : (
                     <div className="group-avatar-icon">
-                      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                      <svg
+                        width="20"
+                        height="20"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="2"
+                      >
                         <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
                         <circle cx="9" cy="7" r="4"></circle>
                         <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
@@ -189,7 +223,9 @@ export const Sidebar = ({ onOpenNewChat, onOpenNewGroup }) => {
                     <span className="item-title">{conv.displayName}</span>
                     <div className="item-meta-actions">
                       <span className="item-time">
-                        {formatTimestamp(conv.lastMessage?.createdAt || conv.updatedAt)}
+                        {formatTimestamp(
+                          conv.lastMessage?.createdAt || conv.updatedAt,
+                        )}
                       </span>
                       <button
                         type="button"
@@ -197,7 +233,16 @@ export const Sidebar = ({ onOpenNewChat, onOpenNewGroup }) => {
                         onClick={(e) => handleDeleteConversation(e, conv)}
                         title="Delete conversation"
                       >
-                        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                        <svg
+                          width="13"
+                          height="13"
+                          viewBox="0 0 24 24"
+                          fill="none"
+                          stroke="currentColor"
+                          strokeWidth="2"
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                        >
                           <polyline points="3 6 5 6 21 6"></polyline>
                           <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
                         </svg>
@@ -210,7 +255,9 @@ export const Sidebar = ({ onOpenNewChat, onOpenNewGroup }) => {
                       {conv.lastMessage ? (
                         <>
                           <span className="snippet-sender">
-                            {conv.lastMessage.senderId === currentUser?.id ? 'You: ' : `${conv.lastMessage.senderName || 'Member'}: `}
+                            {conv.lastMessage.senderId === currentUser?.id
+                              ? 'You: '
+                              : `${conv.lastMessage.senderName || 'Member'}: `}
                           </span>
                           {conv.lastMessage.text}
                         </>
@@ -220,7 +267,10 @@ export const Sidebar = ({ onOpenNewChat, onOpenNewGroup }) => {
                     </span>
 
                     {unreadCount > 0 && (
-                      <span className="unread-badge" title={`${unreadCount} unread messages`}>
+                      <span
+                        className="unread-badge"
+                        title={`${unreadCount} unread messages`}
+                      >
                         {unreadCount > 99 ? '99+' : unreadCount}
                       </span>
                     )}

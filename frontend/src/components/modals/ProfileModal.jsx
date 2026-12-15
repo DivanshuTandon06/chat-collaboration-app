@@ -22,7 +22,10 @@ export const ProfileModal = ({ onClose }) => {
     setError('');
     setIsChangingPassword(true);
     try {
-      const result = await api.post('/api/auth/change-password', { currentPassword, newPassword });
+      const result = await api.post('/api/auth/change-password', {
+        currentPassword,
+        newPassword,
+      });
       setPasswordMessage(result.message);
       setCurrentPassword('');
       setNewPassword('');
@@ -46,7 +49,7 @@ export const ProfileModal = ({ onClose }) => {
       await updateProfile({
         fullName: fullName.trim(),
         statusMessage: statusMessage.trim(),
-        avatarUrl: avatarUrl.trim() || undefined
+        avatarUrl: avatarUrl.trim() || undefined,
       });
       setSavedOk(true);
       setTimeout(() => {
@@ -65,12 +68,32 @@ export const ProfileModal = ({ onClose }) => {
     `https://api.dicebear.com/7.x/initials/svg?seed=${fullName || user?.username || 'User'}`;
 
   return (
-    <div className="modal-overlay" onClick={(e) => e.target === e.currentTarget && onClose()}>
-      <div className="modal-panel profile-modal-panel" role="dialog" aria-modal="true" aria-label="Edit Profile">
+    <div
+      className="modal-overlay"
+      onClick={(e) => e.target === e.currentTarget && onClose()}
+    >
+      <div
+        className="modal-panel profile-modal-panel"
+        role="dialog"
+        aria-modal="true"
+        aria-label="Edit Profile"
+      >
         <div className="modal-header">
           <h2 className="modal-title">Edit Profile</h2>
-          <button type="button" className="modal-close-btn" onClick={onClose} title="Close">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2">
+          <button
+            type="button"
+            className="modal-close-btn"
+            onClick={onClose}
+            title="Close"
+          >
+            <svg
+              width="18"
+              height="18"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2.2"
+            >
               <line x1="18" y1="6" x2="6" y2="18"></line>
               <line x1="6" y1="6" x2="18" y2="18"></line>
             </svg>
@@ -96,7 +119,9 @@ export const ProfileModal = ({ onClose }) => {
 
           {/* Display Name */}
           <div className="form-group">
-            <label className="form-label" htmlFor="profile-fullname">Display Name</label>
+            <label className="form-label" htmlFor="profile-fullname">
+              Display Name
+            </label>
             <input
               id="profile-fullname"
               type="text"
@@ -111,19 +136,49 @@ export const ProfileModal = ({ onClose }) => {
 
           <div className="form-group">
             <h3 className="modal-title">Change password</h3>
-            <label className="form-label" htmlFor="current-password">Current password</label>
-            <input id="current-password" type="password" className="form-input" value={currentPassword} onChange={(e) => setCurrentPassword(e.target.value)} autoComplete="current-password" />
-            <label className="form-label" htmlFor="new-password">New password</label>
-            <input id="new-password" type="password" className="form-input" value={newPassword} onChange={(e) => setNewPassword(e.target.value)} minLength={6} autoComplete="new-password" />
-            {passwordMessage && <p className="form-success">{passwordMessage}</p>}
-            <button type="button" className="btn-secondary" onClick={handlePasswordChange} disabled={isChangingPassword || !currentPassword || newPassword.length < 6}>
+            <label className="form-label" htmlFor="current-password">
+              Current password
+            </label>
+            <input
+              id="current-password"
+              type="password"
+              className="form-input"
+              value={currentPassword}
+              onChange={(e) => setCurrentPassword(e.target.value)}
+              autoComplete="current-password"
+            />
+            <label className="form-label" htmlFor="new-password">
+              New password
+            </label>
+            <input
+              id="new-password"
+              type="password"
+              className="form-input"
+              value={newPassword}
+              onChange={(e) => setNewPassword(e.target.value)}
+              minLength={6}
+              autoComplete="new-password"
+            />
+            {passwordMessage && (
+              <p className="form-success">{passwordMessage}</p>
+            )}
+            <button
+              type="button"
+              className="btn-secondary"
+              onClick={handlePasswordChange}
+              disabled={
+                isChangingPassword || !currentPassword || newPassword.length < 6
+              }
+            >
               {isChangingPassword ? 'Updating…' : 'Update password'}
             </button>
           </div>
 
           {/* Status Message */}
           <div className="form-group">
-            <label className="form-label" htmlFor="profile-status">Status Message</label>
+            <label className="form-label" htmlFor="profile-status">
+              Status Message
+            </label>
             <input
               id="profile-status"
               type="text"
@@ -138,7 +193,9 @@ export const ProfileModal = ({ onClose }) => {
 
           {/* Avatar URL */}
           <div className="form-group">
-            <label className="form-label" htmlFor="profile-avatar-url">Avatar URL <span className="form-label-optional">(optional)</span></label>
+            <label className="form-label" htmlFor="profile-avatar-url">
+              Avatar URL <span className="form-label-optional">(optional)</span>
+            </label>
             <input
               id="profile-avatar-url"
               type="url"
@@ -147,19 +204,28 @@ export const ProfileModal = ({ onClose }) => {
               onChange={(e) => setAvatarUrl(e.target.value)}
               placeholder="https://example.com/your-photo.jpg"
             />
-            <span className="form-hint">Leave blank to auto-generate from your name.</span>
+            <span className="form-hint">
+              Leave blank to auto-generate from your name.
+            </span>
           </div>
 
           {error && <p className="form-error">{error}</p>}
           {savedOk && <p className="form-success">✓ Profile updated!</p>}
 
           <div className="modal-footer">
-            <button type="button" className="btn-secondary" onClick={onClose} disabled={isSaving}>
+            <button
+              type="button"
+              className="btn-secondary"
+              onClick={onClose}
+              disabled={isSaving}
+            >
               Cancel
             </button>
             <button type="submit" className="btn-primary" disabled={isSaving}>
               {isSaving ? (
-                <><span className="spinner-sm"></span> Saving…</>
+                <>
+                  <span className="spinner-sm"></span> Saving…
+                </>
               ) : (
                 'Save Changes'
               )}
@@ -172,6 +238,3 @@ export const ProfileModal = ({ onClose }) => {
 };
 
 export default ProfileModal;
-
-
-
