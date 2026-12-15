@@ -133,6 +133,7 @@ button {
 .app-layout {
   display: flex;
   height: 100vh;
+  height: 100dvh;
   width: 100vw;
   overflow: hidden;
   background-color: var(--champagne);
@@ -1103,7 +1104,7 @@ button {
 }
 
 .message-row.mine {
-  justify-content: flex-end;
+  justify-content: flex-start;
   flex-direction: row-reverse;
 }
 
@@ -1222,7 +1223,8 @@ button {
 
 .message-context-menu {
   position: absolute;
-  top: 24px;
+  top: auto;
+  bottom: 0;
   right: 0;
   background-color: var(--ivory);
   border: 1px solid var(--taupe);
@@ -1855,6 +1857,7 @@ button {
 .auth-container {
   width: 100vw;
   height: 100vh;
+  height: 100dvh;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -2065,6 +2068,7 @@ button {
 .app-loading-screen {
   width: 100vw;
   height: 100vh;
+  height: 100dvh;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -2122,7 +2126,7 @@ button {
 
   /* Show Mobile Header */
   .mobile-header {
-    height: 56px;
+    height: 60px;
     background-color: var(--navy);
     color: var(--ivory);
     display: flex;
@@ -2160,8 +2164,8 @@ button {
   }
 
   .mobile-action-btn {
-    width: 34px;
-    height: 34px;
+    width: 40px;
+    height: 40px;
     border-radius: var(--radius-xs);
     background: rgba(248, 244, 235, 0.08);
     color: var(--ivory);
@@ -2185,7 +2189,7 @@ button {
   /* Navigation Sidebar acts as Mobile Drawer */
   .nav-sidebar {
     position: fixed;
-    top: 56px;
+    top: 60px;
     left: 0;
     bottom: 0;
     width: 280px;
@@ -2200,7 +2204,7 @@ button {
 
   .mobile-nav-backdrop {
     position: fixed;
-    top: 56px;
+    top: 60px;
     left: 0;
     right: 0;
     bottom: 0;
@@ -2215,6 +2219,16 @@ button {
 
   .chat-area {
     width: 100%;
+  }
+
+  .chat-workspace {
+    height: auto;
+    min-height: 0;
+  }
+
+  .chat-sidebar,
+  .chat-area {
+    min-height: 0;
   }
 
   .chat-workspace.sidebar-open .chat-sidebar {
@@ -2242,10 +2256,11 @@ button {
 
   .messages-feed {
     padding: 16px;
+    min-height: 0;
   }
 
   .composer-wrapper {
-    padding: 12px 16px;
+    padding: 12px 16px max(12px, env(safe-area-inset-bottom));
   }
 
   .send-btn-label {
@@ -2264,7 +2279,7 @@ button {
   gap: 4px;
 }
 .bubble-and-actions.mine {
-  flex-direction: row; /* actions on left, bubble on right */
+  flex-direction: row-reverse;
 }
 .bubble-and-actions.theirs {
   flex-direction: row; /* bubble on left, actions on right */
@@ -2365,9 +2380,44 @@ button {
 }
 
 /* Context menu (edit / delete) */
-.message-context-menu.menu-left {
-  right: 30px;
-  left: auto;
+.message-context-menu.menu-right {
+  right: auto;
+  left: calc(100% + 4px);
+}
+
+@media (hover: none), (pointer: coarse) {
+  .message-side-actions {
+    display: flex;
+  }
+
+  .side-action-btn {
+    width: 36px;
+    height: 36px;
+  }
+}
+
+@media (max-width: 768px) {
+  .message-context-menu.menu-right {
+    right: calc(100% + 4px);
+    left: auto;
+  }
+}
+
+@media (max-width: 768px) and (hover: none), (max-width: 768px) and (pointer: coarse) {
+  .bubble-and-actions.mine {
+    flex-direction: column-reverse;
+    align-items: flex-end;
+  }
+
+  .bubble-and-actions.theirs {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .message-side-actions {
+    flex-direction: row;
+    padding-bottom: 0;
+  }
 }
 
 /* Click-away transparent overlay */

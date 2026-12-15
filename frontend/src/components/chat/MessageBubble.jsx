@@ -128,7 +128,7 @@ export const MessageBubble = ({ message, onEdit, onDelete }) => {
                   <span className="side-action-dots">⋮</span>
                 </button>
                 {showMenu && (
-                  <div className="message-context-menu menu-left">
+                  <div className="message-context-menu menu-right">
                     <button
                       type="button"
                       className="menu-item"
