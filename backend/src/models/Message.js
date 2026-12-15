@@ -5,34 +5,34 @@ const readReceiptSchema = new mongoose.Schema(
     userId: {
       type: mongoose.Schema.Types.ObjectId,
       ref: 'User',
-      required: true
+      required: true,
     },
     readAt: {
       type: Date,
-      default: Date.now
-    }
+      default: Date.now,
+    },
   },
-  { _id: false }
+  { _id: false },
 );
 
 const reactionSchema = new mongoose.Schema(
   {
     emoji: {
       type: String,
-      required: true
+      required: true,
     },
     userId: {
       type: mongoose.Schema.Types.ObjectId,
       ref: 'User',
-      required: true
+      required: true,
     },
     username: String,
     createdAt: {
       type: Date,
-      default: Date.now
-    }
+      default: Date.now,
+    },
   },
-  { _id: false }
+  { _id: false },
 );
 
 const messageSchema = new mongoose.Schema(
@@ -41,36 +41,36 @@ const messageSchema = new mongoose.Schema(
       type: mongoose.Schema.Types.ObjectId,
       ref: 'Conversation',
       required: true,
-      index: true
+      index: true,
     },
     senderId: {
       type: mongoose.Schema.Types.ObjectId,
       ref: 'User',
-      required: true
+      required: true,
     },
     text: {
       type: String,
       required: true,
-      trim: true
+      trim: true,
     },
     isEdited: {
       type: Boolean,
-      default: false
+      default: false,
     },
     editedAt: {
       type: Date,
-      default: null
+      default: null,
     },
     isDeleted: {
       type: Boolean,
-      default: false
+      default: false,
     },
     deletedAt: {
       type: Date,
-      default: null
+      default: null,
     },
     readBy: [readReceiptSchema],
-    reactions: [reactionSchema]
+    reactions: [reactionSchema],
   },
   {
     timestamps: true,
@@ -89,16 +89,16 @@ const messageSchema = new mongoose.Schema(
         if (ret.readBy) {
           ret.readBy = ret.readBy.map((r) => ({
             ...r,
-            userId: r.userId?.toString ? r.userId.toString() : r.userId
+            userId: r.userId?.toString ? r.userId.toString() : r.userId,
           }));
         }
         if (ret.reactions) {
           ret.reactions = ret.reactions.map((r) => ({
             ...r,
-            userId: r.userId?.toString ? r.userId.toString() : r.userId
+            userId: r.userId?.toString ? r.userId.toString() : r.userId,
           }));
         }
-      }
+      },
     },
     toObject: {
       virtuals: true,
@@ -115,21 +115,20 @@ const messageSchema = new mongoose.Schema(
         if (ret.readBy) {
           ret.readBy = ret.readBy.map((r) => ({
             ...r,
-            userId: r.userId?.toString ? r.userId.toString() : r.userId
+            userId: r.userId?.toString ? r.userId.toString() : r.userId,
           }));
         }
         if (ret.reactions) {
           ret.reactions = ret.reactions.map((r) => ({
             ...r,
-            userId: r.userId?.toString ? r.userId.toString() : r.userId
+            userId: r.userId?.toString ? r.userId.toString() : r.userId,
           }));
         }
-      }
-    }
-  }
+      },
+    },
+  },
 );
 
-// Compound index for fetching messages by conversation sorted by time
 messageSchema.index({ conversationId: 1, createdAt: 1 });
 
 const Message = mongoose.model('Message', messageSchema);

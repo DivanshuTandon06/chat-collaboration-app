@@ -36,7 +36,10 @@ export const AuthProvider = ({ children }) => {
   const login = async (emailOrUsername, password) => {
     setError(null);
     try {
-      const data = await api.post('/api/auth/login', { emailOrUsername, password });
+      const data = await api.post('/api/auth/login', {
+        emailOrUsername,
+        password,
+      });
       localStorage.setItem('chat_token', data.token);
       setToken(data.token);
       setUser(data.user);
@@ -92,7 +95,7 @@ export const AuthProvider = ({ children }) => {
         register,
         logout,
         updateProfile,
-        setUser
+        setUser,
       }}
     >
       {children}

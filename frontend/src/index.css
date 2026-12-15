@@ -10,54 +10,56 @@
 
 :root {
   /* Brand Luxury Palette */
-  --champagne: #E8DCC8;
-  --champagne-light: #F2E9DC;
-  --champagne-dark: #DCCFBA;
-  
-  --navy: #1D2B43;
+  --champagne: #e8dcc8;
+  --champagne-light: #f2e9dc;
+  --champagne-dark: #dccfba;
+
+  --navy: #1d2b43;
   --navy-dark: #152033;
   --navy-light: #283a5a;
-  
-  --burgundy: #783D4B;
-  --burgundy-hover: #65323E;
+
+  --burgundy: #783d4b;
+  --burgundy-hover: #65323e;
   --burgundy-subtle: rgba(120, 61, 75, 0.12);
-  
-  --ivory: #F8F4EB;
-  --ivory-warm: #FAF7F0;
-  
-  --taupe: #B9A895;
-  --taupe-light: #C9BDAE;
-  --taupe-dark: #8E7D6B;
+
+  --ivory: #f8f4eb;
+  --ivory-warm: #faf7f0;
+
+  --taupe: #b9a895;
+  --taupe-light: #c9bdae;
+  --taupe-dark: #8e7d6b;
   --taupe-subtle: rgba(185, 168, 149, 0.4);
-  
+
   /* Text Tokens */
-  --text-primary: #1D2B43;
+  --text-primary: #1d2b43;
   --text-secondary: #746453;
-  --text-muted: #8E7D6B;
-  --text-light: #F8F4EB;
-  
+  --text-muted: #8e7d6b;
+  --text-light: #f8f4eb;
+
   /* Status & Indicators (Gentle, non-neon tones) */
-  --status-online: #2F855A;
-  --status-offline: #8E7D6B;
-  --color-danger: #9B2C2C;
+  --status-online: #2f855a;
+  --status-offline: #8e7d6b;
+  --color-danger: #9b2c2c;
   --color-danger-subtle: rgba(155, 44, 44, 0.08);
 
   /* Typography */
   --font-serif: 'Playfair Display', Georgia, 'Times New Roman', serif;
-  --font-sans: 'Plus Jakarta Sans', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-  
+  --font-sans:
+    'Plus Jakarta Sans', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI',
+    Roboto, sans-serif;
+
   /* Layout Dimensions */
   --nav-width: 240px;
   --sidebar-width: 350px;
   --details-width: 340px;
-  
+
   /* Border Radii & Subtle Shadows */
   --radius-xs: 4px;
   --radius-sm: 8px;
   --radius-md: 12px;
   --radius-lg: 18px;
   --radius-full: 9999px;
-  
+
   --shadow-subtle: 0 2px 8px rgba(29, 43, 67, 0.05);
   --shadow-card: 0 4px 16px rgba(29, 43, 67, 0.07);
   --shadow-modal: 0 16px 40px rgba(29, 43, 67, 0.16);
@@ -66,13 +68,17 @@
 /* ==========================================================================
    Base & Reset (No pure white backgrounds)
    ========================================================================== */
-*, *::before, *::after {
+*,
+*::before,
+*::after {
   box-sizing: border-box;
   margin: 0;
   padding: 0;
 }
 
-html, body, #root {
+html,
+body,
+#root {
   height: 100%;
   width: 100%;
   overflow: hidden;
@@ -85,7 +91,10 @@ html, body, #root {
   -moz-osx-font-smoothing: grayscale;
 }
 
-button, input, select, textarea {
+button,
+input,
+select,
+textarea {
   font-family: inherit;
   font-size: inherit;
   color: inherit;
@@ -124,6 +133,7 @@ button {
 .app-layout {
   display: flex;
   height: 100vh;
+  height: 100dvh;
   width: 100vw;
   overflow: hidden;
   background-color: var(--champagne);
@@ -457,7 +467,9 @@ button {
   color: var(--navy);
   font-size: 13px;
   outline: none;
-  transition: border-color 0.18s ease, box-shadow 0.18s ease;
+  transition:
+    border-color 0.18s ease,
+    box-shadow 0.18s ease;
 }
 .sidebar-search input::placeholder {
   color: var(--text-muted);
@@ -514,7 +526,8 @@ button {
   gap: 4px;
 }
 
-.conversations-loading, .conversations-empty {
+.conversations-loading,
+.conversations-empty {
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -797,7 +810,8 @@ button {
   text-overflow: ellipsis;
 }
 
-.header-pill-direct, .header-pill-group {
+.header-pill-direct,
+.header-pill-group {
   font-size: 10px;
   font-weight: 700;
   text-transform: uppercase;
@@ -1063,7 +1077,8 @@ button {
   border-radius: var(--radius-full);
 }
 
-.messages-loading, .messages-empty-notice {
+.messages-loading,
+.messages-empty-notice {
   margin: auto;
   text-align: center;
   color: var(--text-secondary);
@@ -1089,7 +1104,7 @@ button {
 }
 
 .message-row.mine {
-  justify-content: flex-end;
+  justify-content: flex-start;
   flex-direction: row-reverse;
 }
 
@@ -1111,7 +1126,6 @@ button {
   min-width: 0;
   max-width: 72%;
 }
-
 
 .message-sender-name {
   font-size: 11.5px;
@@ -1209,7 +1223,8 @@ button {
 
 .message-context-menu {
   position: absolute;
-  top: 24px;
+  top: auto;
+  bottom: 0;
   right: 0;
   background-color: var(--ivory);
   border: 1px solid var(--taupe);
@@ -1267,12 +1282,24 @@ button {
   border-radius: 50%;
   animation: typingBounce 1.4s infinite ease-in-out both;
 }
-.typing-dots span:nth-child(1) { animation-delay: -0.32s; }
-.typing-dots span:nth-child(2) { animation-delay: -0.16s; }
+.typing-dots span:nth-child(1) {
+  animation-delay: -0.32s;
+}
+.typing-dots span:nth-child(2) {
+  animation-delay: -0.16s;
+}
 
 @keyframes typingBounce {
-  0%, 80%, 100% { transform: scale(0); opacity: 0.4; }
-  40% { transform: scale(1); opacity: 1; }
+  0%,
+  80%,
+  100% {
+    transform: scale(0);
+    opacity: 0.4;
+  }
+  40% {
+    transform: scale(1);
+    opacity: 1;
+  }
 }
 
 .typing-text {
@@ -1317,7 +1344,9 @@ button {
   min-height: 48px;
   max-height: 120px;
   line-height: 1.45;
-  transition: border-color 0.18s ease, box-shadow 0.18s ease;
+  transition:
+    border-color 0.18s ease,
+    box-shadow 0.18s ease;
 }
 .message-composer textarea::placeholder {
   color: var(--text-muted);
@@ -1771,14 +1800,15 @@ button {
   border: 1px solid var(--burgundy);
 }
 
-.member-check-item input[type="checkbox"] {
+.member-check-item input[type='checkbox'] {
   accent-color: var(--burgundy);
   width: 16px;
   height: 16px;
   cursor: pointer;
 }
 
-.modal-loading, .modal-empty-list {
+.modal-loading,
+.modal-empty-list {
   padding: 24px;
   text-align: center;
   color: var(--text-muted);
@@ -1827,6 +1857,7 @@ button {
 .auth-container {
   width: 100vw;
   height: 100vh;
+  height: 100dvh;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -2037,6 +2068,7 @@ button {
 .app-loading-screen {
   width: 100vw;
   height: 100vh;
+  height: 100dvh;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -2057,8 +2089,15 @@ button {
 }
 
 @keyframes monogramPulse {
-  0%, 100% { transform: scale(1); opacity: 1; }
-  50% { transform: scale(1.06); opacity: 0.85; }
+  0%,
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+  50% {
+    transform: scale(1.06);
+    opacity: 0.85;
+  }
 }
 
 .spinner-sm {
@@ -2072,7 +2111,9 @@ button {
 }
 
 @keyframes spin {
-  to { transform: rotate(360deg); }
+  to {
+    transform: rotate(360deg);
+  }
 }
 
 /* ==========================================================================
@@ -2085,7 +2126,7 @@ button {
 
   /* Show Mobile Header */
   .mobile-header {
-    height: 56px;
+    height: 60px;
     background-color: var(--navy);
     color: var(--ivory);
     display: flex;
@@ -2123,8 +2164,8 @@ button {
   }
 
   .mobile-action-btn {
-    width: 34px;
-    height: 34px;
+    width: 40px;
+    height: 40px;
     border-radius: var(--radius-xs);
     background: rgba(248, 244, 235, 0.08);
     color: var(--ivory);
@@ -2148,7 +2189,7 @@ button {
   /* Navigation Sidebar acts as Mobile Drawer */
   .nav-sidebar {
     position: fixed;
-    top: 56px;
+    top: 60px;
     left: 0;
     bottom: 0;
     width: 280px;
@@ -2163,7 +2204,7 @@ button {
 
   .mobile-nav-backdrop {
     position: fixed;
-    top: 56px;
+    top: 60px;
     left: 0;
     right: 0;
     bottom: 0;
@@ -2178,6 +2219,16 @@ button {
 
   .chat-area {
     width: 100%;
+  }
+
+  .chat-workspace {
+    height: auto;
+    min-height: 0;
+  }
+
+  .chat-sidebar,
+  .chat-area {
+    min-height: 0;
   }
 
   .chat-workspace.sidebar-open .chat-sidebar {
@@ -2205,10 +2256,11 @@ button {
 
   .messages-feed {
     padding: 16px;
+    min-height: 0;
   }
 
   .composer-wrapper {
-    padding: 12px 16px;
+    padding: 12px 16px max(12px, env(safe-area-inset-bottom));
   }
 
   .send-btn-label {
@@ -2227,15 +2279,15 @@ button {
   gap: 4px;
 }
 .bubble-and-actions.mine {
-  flex-direction: row;         /* actions on left, bubble on right */
+  flex-direction: row-reverse;
 }
 .bubble-and-actions.theirs {
-  flex-direction: row;         /* bubble on left, actions on right */
+  flex-direction: row; /* bubble on left, actions on right */
 }
 
 /* Side action button group */
 .message-side-actions {
-  display: none;               /* hidden until row is hovered */
+  display: none; /* hidden until row is hovered */
   flex-direction: column;
   gap: 2px;
   align-self: flex-end;
@@ -2261,7 +2313,9 @@ button {
   align-items: center;
   justify-content: center;
   box-shadow: var(--shadow-subtle);
-  transition: background 0.15s, transform 0.1s;
+  transition:
+    background 0.15s,
+    transform 0.1s;
   cursor: pointer;
 }
 .side-action-btn:hover {
@@ -2309,7 +2363,9 @@ button {
   background: transparent;
   border: none;
   cursor: pointer;
-  transition: background 0.12s, transform 0.12s;
+  transition:
+    background 0.12s,
+    transform 0.12s;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -2324,9 +2380,44 @@ button {
 }
 
 /* Context menu (edit / delete) */
-.message-context-menu.menu-left {
-  right: 30px;
-  left: auto;
+.message-context-menu.menu-right {
+  right: auto;
+  left: calc(100% + 4px);
+}
+
+@media (hover: none), (pointer: coarse) {
+  .message-side-actions {
+    display: flex;
+  }
+
+  .side-action-btn {
+    width: 36px;
+    height: 36px;
+  }
+}
+
+@media (max-width: 768px) {
+  .message-context-menu.menu-right {
+    right: calc(100% + 4px);
+    left: auto;
+  }
+}
+
+@media (max-width: 768px) and (hover: none), (max-width: 768px) and (pointer: coarse) {
+  .bubble-and-actions.mine {
+    flex-direction: column-reverse;
+    align-items: flex-end;
+  }
+
+  .bubble-and-actions.theirs {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .message-side-actions {
+    flex-direction: row;
+    padding-bottom: 0;
+  }
 }
 
 /* Click-away transparent overlay */
@@ -2355,7 +2446,10 @@ button {
   border-radius: var(--radius-full);
   font-size: 12px;
   cursor: pointer;
-  transition: background 0.15s, border-color 0.15s, transform 0.1s;
+  transition:
+    background 0.15s,
+    border-color 0.15s,
+    transform 0.1s;
   line-height: 1;
 }
 .reaction-chip:hover {
@@ -2515,7 +2609,9 @@ button {
   display: flex;
   align-items: center;
   justify-content: center;
-  transition: background 0.15s, color 0.15s;
+  transition:
+    background 0.15s,
+    color 0.15s;
 }
 .nav-edit-profile-btn:hover {
   background: rgba(248, 244, 235, 0.1);
@@ -2573,7 +2669,10 @@ button {
   border-radius: 4px;
   cursor: pointer;
   opacity: 0;
-  transition: opacity 0.15s ease, color 0.15s ease, background-color 0.15s ease;
+  transition:
+    opacity 0.15s ease,
+    color 0.15s ease,
+    background-color 0.15s ease;
 }
 
 .conversation-item:hover .btn-sidebar-delete {
@@ -2589,5 +2688,3 @@ button {
 .modal-actions-split {
   justify-content: space-between;
 }
-
-

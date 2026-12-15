@@ -33,7 +33,9 @@ export const NewGroupModal = ({ onClose }) => {
 
   const toggleUser = (userId) => {
     setSelectedUserIds((prev) =>
-      prev.includes(userId) ? prev.filter((id) => id !== userId) : [...prev, userId]
+      prev.includes(userId)
+        ? prev.filter((id) => id !== userId)
+        : [...prev, userId],
     );
   };
 
@@ -59,7 +61,7 @@ export const NewGroupModal = ({ onClose }) => {
       await createGroupChat({
         name: name.trim(),
         description: description.trim(),
-        participantIds: selectedUserIds
+        participantIds: selectedUserIds,
       });
       onClose();
     } catch (err) {
@@ -107,7 +109,9 @@ export const NewGroupModal = ({ onClose }) => {
           </div>
 
           <div className="form-group">
-            <label>Select Initial Members ({selectedUserIds.length} selected)</label>
+            <label>
+              Select Initial Members ({selectedUserIds.length} selected)
+            </label>
             <input
               type="text"
               placeholder="Filter members..."
@@ -130,19 +134,32 @@ export const NewGroupModal = ({ onClose }) => {
                   const online = isUserOnline(u.id);
 
                   return (
-                    <label key={u.id} className={`member-check-item ${isChecked ? 'selected' : ''}`}>
+                    <label
+                      key={u.id}
+                      className={`member-check-item ${isChecked ? 'selected' : ''}`}
+                    >
                       <input
                         type="checkbox"
                         checked={isChecked}
                         onChange={() => toggleUser(u.id)}
                       />
                       <div className="user-picker-avatar-wrap">
-                        <img src={u.avatarUrl} alt={u.fullName} className="user-picker-avatar" />
-                        <span className={`presence-dot ${online ? 'online' : 'offline'}`}></span>
+                        <img
+                          src={u.avatarUrl}
+                          alt={u.fullName}
+                          className="user-picker-avatar"
+                        />
+                        <span
+                          className={`presence-dot ${online ? 'online' : 'offline'}`}
+                        ></span>
                       </div>
                       <div className="member-check-info">
-                        <span className="member-check-name">{u.fullName || u.username}</span>
-                        <span className="member-check-handle">@{u.username}</span>
+                        <span className="member-check-name">
+                          {u.fullName || u.username}
+                        </span>
+                        <span className="member-check-handle">
+                          @{u.username}
+                        </span>
                       </div>
                     </label>
                   );
@@ -152,10 +169,19 @@ export const NewGroupModal = ({ onClose }) => {
           </div>
 
           <div className="modal-actions">
-            <button type="button" className="btn-secondary" onClick={onClose} disabled={isSubmitting}>
+            <button
+              type="button"
+              className="btn-secondary"
+              onClick={onClose}
+              disabled={isSubmitting}
+            >
               Cancel
             </button>
-            <button type="submit" className="btn-primary" disabled={isSubmitting || !name.trim()}>
+            <button
+              type="submit"
+              className="btn-primary"
+              disabled={isSubmitting || !name.trim()}
+            >
               {isSubmitting ? 'Creating...' : 'Create Group'}
             </button>
           </div>

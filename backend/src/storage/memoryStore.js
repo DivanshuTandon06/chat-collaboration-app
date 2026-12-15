@@ -41,14 +41,18 @@ class MemoryStore {
         const parsed = JSON.parse(raw);
         if (Array.isArray(parsed)) {
           for (const u of parsed) {
-            if (['alice', 'bob', 'charlie'].includes(u.username.toLowerCase())) {
+            if (
+              ['alice', 'bob', 'charlie'].includes(u.username.toLowerCase())
+            ) {
               continue;
             }
             this.users.set(u.id, u);
             this.usersByEmail.set(u.email.toLowerCase(), u.id);
             this.usersByUsername.set(u.username.toLowerCase(), u.id);
           }
-          console.log(`Loaded ${this.users.size} persisted user accounts from users.json`);
+          console.log(
+            `Loaded ${this.users.size} persisted user accounts from users.json`,
+          );
         }
       }
     } catch (err) {
@@ -59,7 +63,7 @@ class MemoryStore {
   saveUsers() {
     try {
       const userList = Array.from(this.users.values()).filter(
-        (u) => !['alice', 'bob', 'charlie'].includes(u.username.toLowerCase())
+        (u) => !['alice', 'bob', 'charlie'].includes(u.username.toLowerCase()),
       );
       fs.writeFileSync(USERS_FILE, JSON.stringify(userList, null, 2), 'utf-8');
     } catch (err) {
@@ -79,7 +83,9 @@ class MemoryStore {
               this.messagesByConversation.set(c.id, []);
             }
           }
-          console.log(`Loaded ${this.conversations.size} persisted conversations from conversations.json`);
+          console.log(
+            `Loaded ${this.conversations.size} persisted conversations from conversations.json`,
+          );
         }
       }
     } catch (err) {
@@ -90,7 +96,11 @@ class MemoryStore {
   saveConversations() {
     try {
       const convList = Array.from(this.conversations.values());
-      fs.writeFileSync(CONVERSATIONS_FILE, JSON.stringify(convList, null, 2), 'utf-8');
+      fs.writeFileSync(
+        CONVERSATIONS_FILE,
+        JSON.stringify(convList, null, 2),
+        'utf-8',
+      );
     } catch (err) {
       console.error('Failed to save conversations.json:', err);
     }
@@ -113,7 +123,9 @@ class MemoryStore {
               list.push(m.id);
             }
           }
-          console.log(`Loaded ${this.messages.size} persisted messages from messages.json`);
+          console.log(
+            `Loaded ${this.messages.size} persisted messages from messages.json`,
+          );
         }
       }
     } catch (err) {
@@ -124,7 +136,11 @@ class MemoryStore {
   saveMessages() {
     try {
       const msgList = Array.from(this.messages.values());
-      fs.writeFileSync(MESSAGES_FILE, JSON.stringify(msgList, null, 2), 'utf-8');
+      fs.writeFileSync(
+        MESSAGES_FILE,
+        JSON.stringify(msgList, null, 2),
+        'utf-8',
+      );
     } catch (err) {
       console.error('Failed to save messages.json:', err);
     }
@@ -149,4 +165,3 @@ class MemoryStore {
 }
 
 export const memoryStore = new MemoryStore();
-

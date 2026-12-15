@@ -8,33 +8,33 @@ const userSchema = new mongoose.Schema(
       unique: true,
       trim: true,
       lowercase: true,
-      minlength: 3
+      minlength: 3,
     },
     email: {
       type: String,
       required: true,
       unique: true,
       trim: true,
-      lowercase: true
+      lowercase: true,
     },
     password: {
       type: String,
-      required: true
+      required: true,
     },
     fullName: {
       type: String,
       trim: true,
-      default: ''
+      default: '',
     },
     avatarUrl: {
       type: String,
-      default: ''
+      default: '',
     },
     statusMessage: {
       type: String,
       default: 'Available to collaborate',
-      trim: true
-    }
+      trim: true,
+    },
   },
   {
     timestamps: true,
@@ -44,7 +44,7 @@ const userSchema = new mongoose.Schema(
         ret.id = ret._id.toString();
         delete ret._id;
         delete ret.__v;
-      }
+      },
     },
     toObject: {
       virtuals: true,
@@ -52,12 +52,11 @@ const userSchema = new mongoose.Schema(
         ret.id = ret._id.toString();
         delete ret._id;
         delete ret.__v;
-      }
-    }
-  }
+      },
+    },
+  },
 );
 
-// Index for search queries
 userSchema.index({ username: 'text', fullName: 'text', email: 'text' });
 
 const User = mongoose.model('User', userSchema);

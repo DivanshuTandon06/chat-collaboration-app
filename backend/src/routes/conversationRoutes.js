@@ -17,7 +17,6 @@ router.post('/:id/members', conversationController.addMember);
 router.delete('/:id/members/:userId', conversationController.removeMember);
 router.post('/:id/read', conversationController.markAsRead);
 
-// Messages nested under conversation
 router.get('/:conversationId/messages', messageController.getMessages);
 router.post('/:conversationId/messages', messageController.sendMessage);
 

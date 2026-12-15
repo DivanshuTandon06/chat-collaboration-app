@@ -5,17 +5,17 @@ const unreadCountSchema = new mongoose.Schema(
     conversationId: {
       type: mongoose.Schema.Types.ObjectId,
       ref: 'Conversation',
-      required: true
+      required: true,
     },
     userId: {
       type: mongoose.Schema.Types.ObjectId,
       ref: 'User',
-      required: true
+      required: true,
     },
     count: {
       type: Number,
-      default: 0
-    }
+      default: 0,
+    },
   },
   {
     timestamps: false,
@@ -30,12 +30,11 @@ const unreadCountSchema = new mongoose.Schema(
         if (ret.userId?.toString) {
           ret.userId = ret.userId.toString();
         }
-      }
-    }
-  }
+      },
+    },
+  },
 );
 
-// Unique compound index — one entry per user per conversation
 unreadCountSchema.index({ conversationId: 1, userId: 1 }, { unique: true });
 
 const UnreadCount = mongoose.model('UnreadCount', unreadCountSchema);

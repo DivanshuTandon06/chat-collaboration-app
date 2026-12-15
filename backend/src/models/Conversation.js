@@ -5,36 +5,36 @@ const participantSchema = new mongoose.Schema(
     userId: {
       type: mongoose.Schema.Types.ObjectId,
       ref: 'User',
-      required: true
+      required: true,
     },
     role: {
       type: String,
       enum: ['admin', 'member'],
-      default: 'member'
+      default: 'member',
     },
     joinedAt: {
       type: Date,
-      default: Date.now
-    }
+      default: Date.now,
+    },
   },
-  { _id: false }
+  { _id: false },
 );
 
 const lastMessageSchema = new mongoose.Schema(
   {
     messageId: {
       type: mongoose.Schema.Types.ObjectId,
-      ref: 'Message'
+      ref: 'Message',
     },
     text: String,
     senderId: {
       type: mongoose.Schema.Types.ObjectId,
-      ref: 'User'
+      ref: 'User',
     },
     senderName: String,
-    createdAt: Date
+    createdAt: Date,
   },
-  { _id: false }
+  { _id: false },
 );
 
 const conversationSchema = new mongoose.Schema(
@@ -42,28 +42,28 @@ const conversationSchema = new mongoose.Schema(
     type: {
       type: String,
       enum: ['direct', 'group'],
-      required: true
+      required: true,
     },
     name: {
       type: String,
       trim: true,
-      default: null
+      default: null,
     },
     description: {
       type: String,
       trim: true,
-      default: ''
+      default: '',
     },
     createdBy: {
       type: mongoose.Schema.Types.ObjectId,
       ref: 'User',
-      required: true
+      required: true,
     },
     participants: [participantSchema],
     lastMessage: {
       type: lastMessageSchema,
-      default: null
-    }
+      default: null,
+    },
   },
   {
     timestamps: true,
@@ -73,11 +73,10 @@ const conversationSchema = new mongoose.Schema(
         ret.id = ret._id.toString();
         delete ret._id;
         delete ret.__v;
-        // Transform participant userIds to strings
         if (ret.participants) {
           ret.participants = ret.participants.map((p) => ({
             ...p,
-            userId: p.userId?.toString ? p.userId.toString() : p.userId
+            userId: p.userId?.toString ? p.userId.toString() : p.userId,
           }));
         }
         if (ret.createdBy?.toString) {
@@ -92,7 +91,7 @@ const conversationSchema = new mongoose.Schema(
             ret.lastMessage.senderId = ret.lastMessage.senderId.toString();
           }
         }
-      }
+      },
     },
     toObject: {
       virtuals: true,
@@ -103,7 +102,7 @@ const conversationSchema = new mongoose.Schema(
         if (ret.participants) {
           ret.participants = ret.participants.map((p) => ({
             ...p,
-            userId: p.userId?.toString ? p.userId.toString() : p.userId
+            userId: p.userId?.toString ? p.userId.toString() : p.userId,
           }));
         }
         if (ret.createdBy?.toString) {
@@ -118,14 +117,12 @@ const conversationSchema = new mongoose.Schema(
             ret.lastMessage.senderId = ret.lastMessage.senderId.toString();
           }
         }
-      }
-    }
-  }
+      },
+    },
+  },
 );
 
-// Index for finding conversations a user participates in
 conversationSchema.index({ 'participants.userId': 1 });
-// Index for finding direct conversations between two users
 conversationSchema.index({ type: 1, 'participants.userId': 1 });
 
 const Conversation = mongoose.model('Conversation', conversationSchema);

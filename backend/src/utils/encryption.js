@@ -24,7 +24,11 @@ function getEncryptionKey() {
  * Returns a prefixed string `enc:v1:<iv>:<authTag>:<ciphertext>`.
  */
 export function encryptText(plainText) {
-  if (plainText === null || plainText === undefined || typeof plainText !== 'string') {
+  if (
+    plainText === null ||
+    plainText === undefined ||
+    typeof plainText !== 'string'
+  ) {
     return plainText;
   }
 
@@ -37,7 +41,10 @@ export function encryptText(plainText) {
   const iv = crypto.randomBytes(IV_LENGTH);
   const cipher = crypto.createCipheriv(ALGORITHM, key, iv);
 
-  const encrypted = Buffer.concat([cipher.update(plainText, 'utf8'), cipher.final()]);
+  const encrypted = Buffer.concat([
+    cipher.update(plainText, 'utf8'),
+    cipher.final(),
+  ]);
   const authTag = cipher.getAuthTag();
 
   return `${PREFIX}${iv.toString('base64')}:${authTag.toString('base64')}:${encrypted.toString('base64')}`;
@@ -48,7 +55,11 @@ export function encryptText(plainText) {
  * Gracefully returns plaintext if the value is not in encrypted format (legacy data).
  */
 export function decryptText(cipherText) {
-  if (cipherText === null || cipherText === undefined || typeof cipherText !== 'string') {
+  if (
+    cipherText === null ||
+    cipherText === undefined ||
+    typeof cipherText !== 'string'
+  ) {
     return cipherText;
   }
 
@@ -72,7 +83,10 @@ export function decryptText(cipherText) {
     const decipher = crypto.createDecipheriv(ALGORITHM, key, iv);
     decipher.setAuthTag(authTag);
 
-    const decrypted = Buffer.concat([decipher.update(encrypted), decipher.final()]);
+    const decrypted = Buffer.concat([
+      decipher.update(encrypted),
+      decipher.final(),
+    ]);
     return decrypted.toString('utf8');
   } catch (err) {
     console.warn('Failed to decrypt message text:', err.message);

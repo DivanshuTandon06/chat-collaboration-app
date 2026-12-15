@@ -1,4 +1,10 @@
-import React, { createContext, useContext, useEffect, useState, useRef } from 'react';
+import React, {
+  createContext,
+  useContext,
+  useEffect,
+  useState,
+  useRef,
+} from 'react';
 import { io } from 'socket.io-client';
 import { useAuth } from './AuthContext';
 
@@ -29,7 +35,7 @@ export const SocketProvider = ({ children }) => {
       auth: { token },
       transports: ['websocket', 'polling'],
       reconnectionAttempts: 10,
-      reconnectionDelay: 1000
+      reconnectionDelay: 1000,
     });
 
     socketRef.current = newSocket;
@@ -50,7 +56,6 @@ export const SocketProvider = ({ children }) => {
       setIsConnected(false);
     });
 
-    // Presence events
     newSocket.on('presence:initial', ({ onlineUserIds: ids }) => {
       setOnlineUserIds(new Set(ids));
     });
@@ -81,7 +86,7 @@ export const SocketProvider = ({ children }) => {
         socket,
         isConnected,
         onlineUserIds,
-        isUserOnline
+        isUserOnline,
       }}
     >
       {children}

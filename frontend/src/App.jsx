@@ -11,13 +11,13 @@ import { GroupDetailsModal } from './components/modals/GroupDetailsModal';
 
 export const App = () => {
   const { isAuthenticated, isLoading } = useAuth();
-  const { activeConversation, activeConversationId, selectConversation } = useChat();
+  const { activeConversation, activeConversationId, selectConversation } =
+    useChat();
 
   const [showNewChat, setShowNewChat] = useState(false);
   const [showNewGroup, setShowNewGroup] = useState(false);
   const [showGroupDetails, setShowGroupDetails] = useState(false);
 
-  // Close group details if switched to a direct conversation
   const isGroupActive = activeConversation?.type === 'group';
 
   if (isLoading) {

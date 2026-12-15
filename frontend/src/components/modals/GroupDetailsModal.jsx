@@ -11,13 +11,15 @@ export const GroupDetailsModal = ({ onClose }) => {
     updateGroupInfo,
     addGroupMember,
     removeGroupMember,
-    deleteConversation
+    deleteConversation,
   } = useChat();
   const { isUserOnline } = useSocket();
 
   const [isEditing, setIsEditing] = useState(false);
   const [name, setName] = useState(activeConversation?.name || '');
-  const [description, setDescription] = useState(activeConversation?.description || '');
+  const [description, setDescription] = useState(
+    activeConversation?.description || '',
+  );
   const [allUsers, setAllUsers] = useState([]);
   const [selectedUserToAdd, setSelectedUserToAdd] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -37,12 +39,19 @@ export const GroupDetailsModal = ({ onClose }) => {
 
   if (!activeConversation || activeConversation.type !== 'group') return null;
 
-  const currentMembership = activeConversation.participants?.find((p) => p.id === currentUser?.id);
-  const isAdmin = currentMembership?.role === 'admin' || activeConversation.createdBy === currentUser?.id;
+  const currentMembership = activeConversation.participants?.find(
+    (p) => p.id === currentUser?.id,
+  );
+  const isAdmin =
+    currentMembership?.role === 'admin' ||
+    activeConversation.createdBy === currentUser?.id;
 
-  // Filter users not currently in group
-  const existingMemberIds = new Set(activeConversation.participants?.map((p) => p.id) || []);
-  const availableUsersToAdd = allUsers.filter((u) => !existingMemberIds.has(u.id));
+  const existingMemberIds = new Set(
+    activeConversation.participants?.map((p) => p.id) || [],
+  );
+  const availableUsersToAdd = allUsers.filter(
+    (u) => !existingMemberIds.has(u.id),
+  );
 
   const handleSaveInfo = async (e) => {
     e.preventDefault();
@@ -56,7 +65,7 @@ export const GroupDetailsModal = ({ onClose }) => {
     try {
       await updateGroupInfo(activeConversation.id, {
         name: name.trim(),
-        description: description.trim()
+        description: description.trim(),
       });
       setIsEditing(false);
     } catch (err) {
@@ -105,7 +114,7 @@ export const GroupDetailsModal = ({ onClose }) => {
   const handleDeleteGroup = async () => {
     if (
       window.confirm(
-        `Are you sure you want to delete the group "${activeConversation.name}"? This will permanently delete the group and all its messages for all members.`
+        `Are you sure you want to delete the group "${activeConversation.name}"? This will permanently delete the group and all its messages for all members.`,
       )
     ) {
       setIsSubmitting(true);
@@ -123,7 +132,10 @@ export const GroupDetailsModal = ({ onClose }) => {
 
   return (
     <div className="modal-backdrop" onClick={onClose}>
-      <div className="modal-content modal-lg" onClick={(e) => e.stopPropagation()}>
+      <div
+        className="modal-content modal-lg"
+        onClick={(e) => e.stopPropagation()}
+      >
         <div className="modal-header">
           <div className="modal-header-with-badge">
             <h3>Group Information</h3>
@@ -168,7 +180,11 @@ export const GroupDetailsModal = ({ onClose }) => {
                   >
                     Cancel
                   </button>
-                  <button type="submit" className="btn-primary btn-sm" disabled={isSubmitting}>
+                  <button
+                    type="submit"
+                    className="btn-primary btn-sm"
+                    disabled={isSubmitting}
+                  >
                     {isSubmitting ? 'Saving...' : 'Save'}
                   </button>
                 </div>
@@ -188,10 +204,13 @@ export const GroupDetailsModal = ({ onClose }) => {
                   )}
                 </div>
                 {activeConversation.description && (
-                  <p className="group-description-text">{activeConversation.description}</p>
+                  <p className="group-description-text">
+                    {activeConversation.description}
+                  </p>
                 )}
                 <span className="group-meta-date">
-                  Created {new Date(activeConversation.createdAt).toLocaleDateString()}
+                  Created{' '}
+                  {new Date(activeConversation.createdAt).toLocaleDateString()}
                 </span>
               </div>
             )}
@@ -239,22 +258,33 @@ export const GroupDetailsModal = ({ onClose }) => {
             <div className="group-members-list">
               {activeConversation.participants?.map((member) => {
                 const online = isUserOnline(member.id);
-                const isMemberAdmin = member.role === 'admin' || member.id === activeConversation.createdBy;
+                const isMemberAdmin =
+                  member.role === 'admin' ||
+                  member.id === activeConversation.createdBy;
                 const isSelf = member.id === currentUser?.id;
 
                 return (
                   <div key={member.id} className="group-member-item">
                     <div className="member-avatar-wrap">
-                      <img src={member.avatarUrl} alt={member.fullName} className="member-avatar" />
-                      <span className={`presence-dot ${online ? 'online' : 'offline'}`}></span>
+                      <img
+                        src={member.avatarUrl}
+                        alt={member.fullName}
+                        className="member-avatar"
+                      />
+                      <span
+                        className={`presence-dot ${online ? 'online' : 'offline'}`}
+                      ></span>
                     </div>
 
                     <div className="member-text-info">
                       <div className="member-name-row">
                         <span className="member-full-name">
-                          {member.fullName || member.username} {isSelf && '(You)'}
+                          {member.fullName || member.username}{' '}
+                          {isSelf && '(You)'}
                         </span>
-                        <span className={`role-badge ${isMemberAdmin ? 'admin' : 'member'}`}>
+                        <span
+                          className={`role-badge ${isMemberAdmin ? 'admin' : 'member'}`}
+                        >
                           {isMemberAdmin ? 'Admin' : 'Member'}
                         </span>
                       </div>
@@ -268,7 +298,9 @@ export const GroupDetailsModal = ({ onClose }) => {
                         <button
                           type="button"
                           className="btn-danger-outline btn-sm"
-                          onClick={() => handleRemoveMember(member.id, member.fullName)}
+                          onClick={() =>
+                            handleRemoveMember(member.id, member.fullName)
+                          }
                           disabled={isSubmitting}
                         >
                           Leave Group
@@ -278,7 +310,9 @@ export const GroupDetailsModal = ({ onClose }) => {
                           <button
                             type="button"
                             className="btn-danger-outline btn-sm"
-                            onClick={() => handleRemoveMember(member.id, member.fullName)}
+                            onClick={() =>
+                              handleRemoveMember(member.id, member.fullName)
+                            }
                             disabled={isSubmitting}
                             title="Remove from group"
                           >
